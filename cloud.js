@@ -30,7 +30,7 @@ function signInUI(auth){return new Promise(res=>{
   $("siG").onclick=async()=>{err("");const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:"select_account"});
     try{await auth.signInWithPopup(pr);d.remove();res()}catch(e){if(/popup-blocked|operation-not-supported/.test(e.code||"")){try{await auth.signInWithRedirect(pr)}catch(e2){err(msg(e2))}}else if(!/popup-closed|cancelled-popup/.test(e.code||""))err(msg(e))}};
   $("siF").onsubmit=async ev=>{ev.preventDefault();err("");$("siGo").disabled=true;const em=$("siEmail").value.trim(),pw=$("siPw").value;
-    try{if(create){const c=await auth.createUserWithEmailAndPassword(em,pw);const nm=$("siName").value.trim();if(nm)await c.user.updateProfile({displayName:nm})}else await auth.signInWithEmailAndPassword(em,pw);d.remove();res()}
+    try{if(create){const c=await auth.createUserWithEmailAndPassword(em,pw);const nm=$("siName").value.trim();if(nm)await c.user.updateProfile({displayName:nm});try{await c.user.sendEmailVerification()}catch(e){}}else await auth.signInWithEmailAndPassword(em,pw);d.remove();res()}
     catch(e){err(msg(e));$("siGo").disabled=false}}});}
 const userP=ready.then(({auth})=>new Promise(res=>{let first=true;auth.onAuthStateChanged(async u=>{if(u){res(u);return}if(first){first=false;await signInUI(auth)}})}));
 /* ---- the same small interface the app already uses (db + user) ---- */

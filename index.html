@@ -193,55 +193,60 @@ html[data-skin=night] header{background:#05070a;color:#ffb000;border-bottom:1px 
 html[data-skin=night] .card{border-radius:18px}html[data-skin=night] .btn{min-height:60px;font-size:20px}html[data-skin=night] .st{min-height:104px;font-size:28px}
 html[data-skin=night] .tabs{background:#05070a;border-top:1px solid #252b34}
 /* ---- app look (Prairie style): feels like a phone app, not a web page ---- */
-html:is([data-skin=prairie],[data-skin=prairie-dark]){--bg:#f5f5f7;--card:#fff;--soft:#f0eeec;--acc:#c8102e;--accSoft:#fbe9ec}
-html[data-skin=prairie-dark]{--bg:#0e0f12;--card:#1a1b1f;--soft:#24252a;--acc:#ff4d63;--accSoft:#3a1a20}
-html:is([data-skin=prairie],[data-skin=prairie-dark]) body{font-family:"DM Sans",Inter,system-ui,sans-serif;font-size:16px;background:var(--bg)}
-html:is([data-skin=prairie],[data-skin=prairie-dark]) :is(h1,h2,h3,.big,.timer,.stat b,.st,.nv-tx b,.nv-tx span,.nv-stop b,.run b,.prompt b,.drive .say,.drive .n){font-family:"DM Sans",Inter,system-ui,sans-serif;letter-spacing:-.025em}
-html:is([data-skin=prairie],[data-skin=prairie-dark]) header{background:var(--bg);color:var(--ink);border:0;padding:22px 20px 6px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;position:sticky;top:0;z-index:4;padding-top:max(22px,env(safe-area-inset-top))}
-html:is([data-skin=prairie],[data-skin=prairie-dark]) header h1{font-size:28px;font-weight:700;line-height:1.1}
-html:is([data-skin=prairie],[data-skin=prairie-dark]) header h1 .co,html:is([data-skin=prairie],[data-skin=prairie-dark]) header h1 .beta{display:none!important}
-html:is([data-skin=prairie],[data-skin=prairie-dark]) #hdSub{display:block;font-size:14px;color:var(--mute);font-weight:500;margin-top:4px;letter-spacing:0}
-html:is([data-skin=prairie],[data-skin=prairie-dark]) .who .whob{width:44px;height:44px;border-radius:50%;background:var(--accSoft);color:var(--acc);font-weight:700;font-size:16px;text-decoration:none;padding:0}
-html:is([data-skin=prairie],[data-skin=prairie-dark]) main{padding:8px 16px 24px}
-html:is([data-skin=prairie],[data-skin=prairie-dark]) h2{font-size:22px;font-weight:700;margin:22px 4px 10px}
-html:is([data-skin=prairie],[data-skin=prairie-dark]) .card{border:0;border-radius:22px;box-shadow:none;padding:18px}
-html:is([data-skin=prairie],[data-skin=prairie-dark]) .card h3{font-size:18px;font-weight:700}
-html:is([data-skin=prairie],[data-skin=prairie-dark]) .clock{background:linear-gradient(160deg,#1d1e22,#2a2b31);border-radius:26px;padding:22px}
+html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]){--bg:#f5f5f7;--card:#fff;--soft:#f0eeec;--acc:#c8102e;--accSoft:#fbe9ec;--accInk:#fff;--accTx:#c8102e}
+html[data-skin=prairie-dark]{--bg:#0e0f12;--card:#1a1b1f;--soft:#24252a;--acc:#ff4d63;--accSoft:#3a1a20;--accTx:#ff4d63}
+html[data-skin=bus]{color-scheme:light;--bg:#f6f5f1;--card:#fff;--soft:#efede6;--ink:#17181b;--mute:#66676d;--line:#e4e1d8;--y:#f5b800;--yink:#17181b;--char:#17181b;--red:#c62d1f;--acc:#f5b800;--accSoft:#fdf1c7;--accInk:#17181b;--accTx:#8a6500}
+html[data-skin=bus-dark]{color-scheme:dark;--bg:#0e0f12;--card:#1a1b1f;--soft:#24252a;--ink:#f1f1f3;--mute:#a3a3ab;--line:#2b2c32;--y:#ffc21a;--yink:#17181b;--char:#050506;--red:#ff6b5c;--acc:#ffc21a;--accSoft:#3a3010;--accInk:#17181b;--accTx:#ffc21a}
+html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) body{font-family:"DM Sans",Inter,system-ui,sans-serif;font-size:16px;background:var(--bg)}
+html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) :is(h1,h2,h3,.big,.timer,.stat b,.st,.nv-tx b,.nv-tx span,.nv-stop b,.run b,.prompt b,.drive .say,.drive .n){font-family:"DM Sans",Inter,system-ui,sans-serif;letter-spacing:-.025em}
+html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) header{background:var(--bg);color:var(--ink);border:0;padding:22px 20px 6px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;position:sticky;top:0;z-index:4;padding-top:max(22px,env(safe-area-inset-top))}
+html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) header h1{font-size:28px;font-weight:700;line-height:1.1}
+html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) header h1 .co,html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) header h1 .beta{display:none!important}
+html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) #hdSub{display:block;font-size:14px;color:var(--mute);font-weight:500;margin-top:4px;letter-spacing:0}
+html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) .who .whob{width:44px;height:44px;border-radius:50%;background:var(--accSoft);color:var(--accTx);font-weight:700;font-size:16px;text-decoration:none;padding:0}
+html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) main{padding:8px 16px 24px}
+html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) h2{font-size:22px;font-weight:700;margin:22px 4px 10px}
+html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) .card{border:0;border-radius:22px;box-shadow:none;padding:18px}
+html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) .card h3{font-size:18px;font-weight:700}
+html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) .clock{background:linear-gradient(160deg,#1d1e22,#2a2b31);border-radius:26px;padding:22px}
 html[data-skin=prairie-dark] .clock{background:linear-gradient(160deg,#1f2025,#15161a)}
-html:is([data-skin=prairie],[data-skin=prairie-dark]) .clock .timer{font-size:64px;font-weight:700;letter-spacing:-.04em}
-html:is([data-skin=prairie],[data-skin=prairie-dark]) .status3{gap:8px}
-html:is([data-skin=prairie],[data-skin=prairie-dark]) .st{border-radius:18px;font-size:19px;font-weight:700;min-height:78px;border-width:2px}
-html:is([data-skin=prairie],[data-skin=prairie-dark]) .st small{font-family:"DM Sans",sans-serif}
-html:is([data-skin=prairie],[data-skin=prairie-dark]) .st.off{background:#3a3b41}html:is([data-skin=prairie],[data-skin=prairie-dark]) .st.on{background:#2f5aa0}html:is([data-skin=prairie],[data-skin=prairie-dark]) .st.dr{background:var(--acc);color:#fff}
-html:is([data-skin=prairie],[data-skin=prairie-dark]) .st[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 4px #ffffff22}
-html:is([data-skin=prairie],[data-skin=prairie-dark]) .prompt{background:var(--accSoft);color:var(--ink);border-radius:18px}html:is([data-skin=prairie],[data-skin=prairie-dark]) .prompt b{font-size:20px}
-html:is([data-skin=prairie],[data-skin=prairie-dark]) .prompt .btn{background:var(--acc);color:#fff}
-html:is([data-skin=prairie],[data-skin=prairie-dark]) .stats{gap:8px}html:is([data-skin=prairie],[data-skin=prairie-dark]) .stat{border:0;border-radius:20px;padding:14px}html:is([data-skin=prairie],[data-skin=prairie-dark]) .stat b{font-size:26px;font-weight:700}html:is([data-skin=prairie],[data-skin=prairie-dark]) .stat span{color:var(--mute);font-size:13px}
-html:is([data-skin=prairie],[data-skin=prairie-dark]) .btn{border-radius:999px;font-size:16px;font-weight:600;min-height:52px}
-html:is([data-skin=prairie],[data-skin=prairie-dark]) .btn.y{background:var(--acc);color:#fff}html:is([data-skin=prairie],[data-skin=prairie-dark]) .btn.dark{background:var(--ink);color:var(--bg)}
-html:is([data-skin=prairie],[data-skin=prairie-dark]) .btn.ghost{background:var(--soft);border:0;color:var(--ink)}
-html:is([data-skin=prairie],[data-skin=prairie-dark]) .btn.sm{min-height:40px;font-size:14px;padding:6px 14px}
-html:is([data-skin=prairie],[data-skin=prairie-dark]) .pager button{border:0;background:var(--card);border-radius:50%}
-html:is([data-skin=prairie],[data-skin=prairie-dark]) .seg{background:var(--soft);border:0;border-radius:999px;padding:4px}html:is([data-skin=prairie],[data-skin=prairie-dark]) .seg button{background:transparent;border-radius:999px}html:is([data-skin=prairie],[data-skin=prairie-dark]) .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
-html:is([data-skin=prairie],[data-skin=prairie-dark]) .run{border:0;border-radius:22px;background:var(--card)}html:is([data-skin=prairie],[data-skin=prairie-dark]) .run b{font-size:30px;font-weight:700;color:var(--acc)}
-html:is([data-skin=prairie],[data-skin=prairie-dark]) input,html:is([data-skin=prairie],[data-skin=prairie-dark]) select,html:is([data-skin=prairie],[data-skin=prairie-dark]) textarea{border:0;background:var(--soft);border-radius:14px}
-html:is([data-skin=prairie],[data-skin=prairie-dark]) .gmq,html:is([data-skin=prairie],[data-skin=prairie-dark]) .pe{border-color:var(--soft)}
-html:is([data-skin=prairie],[data-skin=prairie-dark]) .bytype i{background:var(--acc);border-radius:999px}
-html:is([data-skin=prairie],[data-skin=prairie-dark]) .pill{background:var(--accSoft);color:var(--acc)}
-html:is([data-skin=prairie],[data-skin=prairie-dark]) .tabs{background:var(--card);border-top:0;box-shadow:0 -1px 0 #0000000f;padding-top:6px}
-html:is([data-skin=prairie],[data-skin=prairie-dark]) .tabs button{color:var(--mute);font-size:12px;font-weight:600;gap:4px;min-height:64px}
-html:is([data-skin=prairie],[data-skin=prairie-dark]) .tabs button svg{width:56px;height:30px;padding:4px 16px;border-radius:999px;transition:background .2s}
-html:is([data-skin=prairie],[data-skin=prairie-dark]) .tabs button[aria-current=page]{color:var(--ink)}html:is([data-skin=prairie],[data-skin=prairie-dark]) .tabs button[aria-current=page] svg{background:var(--accSoft);color:var(--acc)}
-html:is([data-skin=prairie],[data-skin=prairie-dark]) dialog{margin:auto auto 0;width:100%;max-width:640px;border-radius:28px 28px 0 0;padding-bottom:env(safe-area-inset-bottom)}
-html:is([data-skin=prairie],[data-skin=prairie-dark]) dialog[open]{animation:sheet .25s ease-out}
-html:is([data-skin=prairie],[data-skin=prairie-dark]) dialog form{padding:22px 20px 26px}html:is([data-skin=prairie],[data-skin=prairie-dark]) dialog form::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:-8px auto 14px}
+html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) .clock .timer{font-size:64px;font-weight:700;letter-spacing:-.04em}
+html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) .status3{gap:8px}
+html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) .st{border-radius:18px;font-size:19px;font-weight:700;min-height:78px;border-width:2px}
+html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) .st small{font-family:"DM Sans",sans-serif}
+html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) .st.off{background:#3a3b41}html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) .st.on{background:#2f5aa0}html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) .st.dr{background:var(--acc);color:var(--accInk)}
+html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) .st[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 4px #ffffff22}
+html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) .prompt{background:var(--accSoft);color:var(--ink);border-radius:18px}html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) .prompt b{font-size:20px}
+html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) .prompt .btn{background:var(--acc);color:var(--accInk)}
+html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) .stats{gap:8px}html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) .stat{border:0;border-radius:20px;padding:14px}html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) .stat b{font-size:26px;font-weight:700}html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) .stat span{color:var(--mute);font-size:13px}
+html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) .btn{border-radius:999px;font-size:16px;font-weight:600;min-height:52px}
+html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) .btn.y{background:var(--acc);color:var(--accInk)}html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) .btn.dark{background:var(--ink);color:var(--bg)}
+html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) .btn.ghost{background:var(--soft);border:0;color:var(--ink)}
+html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) .btn.sm{min-height:40px;font-size:14px;padding:6px 14px}
+html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) .pager button{border:0;background:var(--card);border-radius:50%}
+html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) .seg{background:var(--soft);border:0;border-radius:999px;padding:4px}html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) .seg button{background:transparent;border-radius:999px}html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
+html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) .run{border:0;border-radius:22px;background:var(--card)}html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) .run b{font-size:30px;font-weight:700;color:var(--accTx)}
+html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) input,html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) select,html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) textarea{border:0;background:var(--soft);border-radius:14px}
+html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) .gmq,html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) .pe{border-color:var(--soft)}
+html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) .bytype i{background:var(--acc);border-radius:999px}
+html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) .pill{background:var(--accSoft);color:var(--accTx)}
+html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) .tabs{background:var(--card);border-top:0;box-shadow:0 -1px 0 #0000000f;padding-top:6px}
+html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) .tabs button{color:var(--mute);font-size:12px;font-weight:600;gap:4px;min-height:64px}
+html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) .tabs button svg{width:56px;height:30px;padding:4px 16px;border-radius:999px;transition:background .2s}
+html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) .tabs button[aria-current=page]{color:var(--ink)}html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) .tabs button[aria-current=page] svg{background:var(--accSoft);color:var(--accTx)}
+html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) dialog{margin:auto auto 0;width:100%;max-width:640px;border-radius:28px 28px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) dialog[open]{animation:sheet .25s ease-out}
+html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) dialog form{padding:22px 20px 26px}html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) dialog form::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:-8px auto 14px}
 @keyframes sheet{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
-html:is([data-skin=prairie],[data-skin=prairie-dark]) .view.on{animation:viewin .22s ease-out}
+html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) .view.on{animation:viewin .22s ease-out}
 @keyframes viewin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){html:is([data-skin=prairie],[data-skin=prairie-dark]) .view.on,html:is([data-skin=prairie],[data-skin=prairie-dark]) dialog[open]{animation:none}}
-html:is([data-skin=prairie],[data-skin=prairie-dark]) .toast{border-radius:999px;padding:12px 20px}
-html:is([data-skin=prairie],[data-skin=prairie-dark]) #signin{background:var(--bg)}html:is([data-skin=prairie],[data-skin=prairie-dark]) #signin form{border-radius:28px;box-shadow:0 10px 40px #0000001a}html:is([data-skin=prairie],[data-skin=prairie-dark]) #signin h2{color:var(--acc)}
-.lastmin{border:3px solid var(--y)}html:is([data-skin=prairie],[data-skin=prairie-dark]) .lastmin{border:0;background:var(--accSoft)}
+@media(prefers-reduced-motion:reduce){html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) .view.on,html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) dialog[open]{animation:none}}
+html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) .toast{border-radius:999px;padding:12px 20px}
+html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) #signin{background:var(--bg)}html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) #signin form{border-radius:28px;box-shadow:0 10px 40px #0000001a}html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) #signin h2{color:var(--accTx)}
+.lastmin{border:3px solid var(--y)}html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=bus-dark]) .lastmin{border:0;background:var(--accSoft)}
+/* status colours, every look: off grey, on duty green, driving yellow */
+html .st.off{background:#3a3b41!important;color:#f1efe9!important}html .st.on{background:#1f8a4c!important;color:#fff!important}html .st.dr{background:#f5b800!important;color:#17181b!important}
+html .status-on .dot{background:#3fcf7a;box-shadow:0 0 0 4px #3fcf7a33}html .status-dr .dot{background:#f5b800;box-shadow:0 0 0 4px #f5b80033}
 </style>
 </head>
 <body>
@@ -423,7 +428,7 @@ html:is([data-skin=prairie],[data-skin=prairie-dark]) #signin{background:var(--b
   <h3>Settings</h3>
   <p class="muted small" style="margin:0">This fills in automatically when you sign on. Spare drivers can leave it blank.</p>
   <label for="stRoute">Regular run</label><select id="stRoute"></select>
-  <div class="grid2"><div><label for="stSkin">App look</label><select id="stSkin"><option value="prairie">Prairie red</option><option value="classic">School bus yellow</option></select></div>
+  <div class="grid2"><div><label for="stSkin">App look</label><select id="stSkin"><option value="bus">School bus yellow</option><option value="prairie">Prairie red</option><option value="classic">Original</option></select></div>
   <div><label for="stMode">Light or dark</label><select id="stMode"><option value="auto">Match my phone</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div>
   <label for="stCo">Company</label><select id="stCo"><option>Prairie</option><option>Southland</option><option>Cold Lake</option><option>McCluskey</option><option>Montgomery</option><option>Pacific Western</option></select>
   <label for="stBus">Regular bus #</label><input id="stBus" inputmode="numeric" autocomplete="off">
@@ -518,7 +523,7 @@ html:is([data-skin=prairie],[data-skin=prairie-dark]) #signin{background:var(--b
 </div>
 <div class="toast" id="toast" role="status"></div>
 
-<script>window.pdSkin=L=>{const st=L.style||(L.skin==="classic"?"classic":"prairie"),md=L.mode||(L.skin==="night"?"dark":"auto");const dk=md==="dark"||(md==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);const h=document.documentElement;h.dataset.skin=st==="prairie"?(dk?"prairie-dark":"prairie"):"classic";h.dataset.mode=dk?"dark":"light";return dk};try{pdSkin(JSON.parse(localStorage.getItem("pd_look")||"{}"))}catch(e){pdSkin({})}</script>
+<script>window.pdSkin=L=>{const st=L.style||"bus",md=L.mode||(L.skin==="night"?"dark":"auto");const dk=md==="dark"||(md==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);const h=document.documentElement;h.dataset.skin=st==="classic"?"classic":st+(dk?"-dark":"");h.dataset.mode=dk?"dark":"light";return dk};try{pdSkin(JSON.parse(localStorage.getItem("pd_look")||"{}"))}catch(e){pdSkin({})}</script>
 <script src="config.js"></script>
 <script src="cloud.js"></script>
 <script src="runs.js"></script>
@@ -1108,19 +1113,19 @@ $("exGo").onclick=async()=>{const st=$("exSt");st.textContent="Gathering entries
   st.textContent=n+" lines from "+Object.keys(by).length+" driver"+(Object.keys(by).length===1?"":"s")+". Opens in Excel."}catch(e){st.textContent="Couldn't export: "+e.message}};
 /* look + company (kept on this phone) */
 let look={style:"",mode:"",co:"Prairie"};try{Object.assign(look,JSON.parse(localStorage.getItem("pd_look")||"{}"))}catch(e){}
-if(!look.style){look.style=look.skin==="classic"?"classic":"prairie";look.mode=look.skin==="night"?"dark":"auto"}
+if(!look.style){look.style="bus";look.mode=look.skin==="night"?"dark":"auto"}
 function applyLook(){const dk=pdSkin(look);$("coName").textContent=look.co;document.title=look.co+" Driver";try{hdSet()}catch(e){}$("stSkin").value=look.style;$("stMode").value=look.mode||"auto";$("stCo").value=look.co;
-  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dk?"#0f1013":look.style==="classic"?"#f5b800":"#ffffff"}
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dk?"#0e0f12":look.style==="classic"?"#f5b800":look.style==="bus"?"#f6f5f1":"#ffffff"}
 applyLook();setTimeout(()=>{try{hdSet()}catch(e){}},0);try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",applyLook)}catch(e){}
 $("stSkin").onchange=$("stMode").onchange=$("stCo").onchange=()=>{look.style=$("stSkin").value;look.mode=$("stMode").value;look.co=$("stCo").value;delete look.skin;try{localStorage.setItem("pd_look",JSON.stringify(look))}catch(e){}applyLook()};
 /* app header: greeting on the clock screen, screen name elsewhere */
 let hdName="";
-function hdSet(v){const app=/prairie/.test(document.documentElement.dataset.skin||"");$("hdTitle").hidden=!app;$("hdSub").hidden=!app;if(!app)return;
+function hdSet(v){const app=/prairie|bus/.test(document.documentElement.dataset.skin||"");$("hdTitle").hidden=!app;$("hdSub").hidden=!app;if(!app)return;
   v=v||(document.querySelector(".view.on")?.id||"v-clock").slice(2);const h=new Date().getHours(),g=h<12?"Good morning":h<17?"Good afternoon":"Good evening";
   const T={clock:g+(hdName?", "+hdName:""),sheet:"Timesheet",runs:"Runs",pay:"Pay",board:"News and training"};$("hdTitle").textContent=T[v]||"";
   $("hdSub").textContent=v==="clock"?(look.co==="Pacific Western"?"Pacific Western":look.co+(look.co==="Prairie"?" Bus Lines":""))+" · Bus driver":""}
 document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>hdSet(b.dataset.v)));
-window.PDCLOUD?.user().then(u=>{hdName=(u.displayName||"").split(" ")[0];hdSet();const w=document.querySelector(".whob");if(w&&/prairie/.test(document.documentElement.dataset.skin)){const n=(u.displayName||u.email||"?").trim();w.textContent=n.split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase();w.title="Signed in as "+n+". Tap to sign out."}});
+window.PDCLOUD?.user().then(u=>{hdName=(u.displayName||"").split(" ")[0];hdSet();const w=document.querySelector(".whob");if(w&&/prairie|bus/.test(document.documentElement.dataset.skin)){const n=(u.displayName||u.email||"?").trim();w.textContent=n.split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase();w.title="Signed in as "+n+". Tap to sign out."}});
 hdSet();
 /* ---------- connect capabilities ---------- */
 (async()=>{

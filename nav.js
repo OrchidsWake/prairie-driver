@@ -62,9 +62,17 @@ async function osrm(points){ // points [[lat,lng],...]
 
 /* ---- speech ---- */
 let muted=false,voiceObj=null;
-function pickVoice(){try{const v=speechSynthesis.getVoices();voiceObj=v.find(x=>/en[-_]CA/i.test(x.lang))||v.find(x=>/en[-_](US|GB)/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}catch(e){}}
+/* voice settings, shared with drive mode: pd_voice {uri,rate,vol,chime,early,stops} */
+const PDV=window.PDV={get(){let s={};try{s=JSON.parse(localStorage.getItem("pd_voice")||"{}")}catch(e){}return Object.assign({uri:"",rate:1,vol:1,chime:true,early:false,stops:true},s)},
+  set(s){try{localStorage.setItem("pd_voice",JSON.stringify(s))}catch(e){}pickVoice()},
+  voices(){try{return speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang))}catch(e){return[]}},
+  pick(){const s=PDV.get(),v=PDV.voices();return (s.uri&&v.find(x=>x.voiceURI===s.uri))||v.find(x=>/en[-_]CA/i.test(x.lang))||v.find(x=>/en[-_](US|GB)/i.test(x.lang))||v[0]||null},
+  ac:null,chime(){try{const A=PDV.ac||(PDV.ac=new (window.AudioContext||window.webkitAudioContext)());const t0=A.currentTime,s=PDV.get();[[880,0],[1320,.14]].forEach(([f,d])=>{const o=A.createOscillator(),g=A.createGain();o.frequency.value=f;o.type="sine";g.gain.setValueAtTime(0,t0+d);g.gain.linearRampToValueAtTime(.25*s.vol,t0+d+.02);g.gain.exponentialRampToValueAtTime(.001,t0+d+.25);o.connect(g).connect(A.destination);o.start(t0+d);o.stop(t0+d+.3)})}catch(e){}},
+  say(t,opt){opt=opt||{};try{const s=PDV.get(),u=new SpeechSynthesisUtterance(t),v=PDV.pick();if(v)u.voice=v;u.rate=s.rate*(opt.rate||1);u.volume=s.vol;speechSynthesis.cancel();
+    if(s.chime&&opt.chime!==false){PDV.chime();setTimeout(()=>speechSynthesis.speak(u),380)}else speechSynthesis.speak(u)}catch(e){}}};
+function pickVoice(){voiceObj=PDV.pick()}
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
-function speak(t){NAV.log.push(t);if(muted)return;try{const u=new SpeechSynthesisUtterance(t);if(voiceObj)u.voice=voiceObj;u.rate=1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function speak(t,opt){NAV.log.push(t);if(muted)return;PDV.say(t,opt)}
 
 /* ---- instruction text ---- */
 function instr(m){const n=sayName(m.name);switch(m.type){case"end":return"You've reached the end of the route";case"uturn":return"Make a U-turn"+(n?" onto "+n:"");case"straight":return"Continue onto "+n;default:return"Turn "+m.type+(n?" onto "+n:"")}}
@@ -108,12 +116,12 @@ function fix(lat,lng,acc){const p=[lat,lng];lastFix=p;
   if(pl!==main){if(pl.total-lastD<25){pl=main;lastD=mainD=rejoin;rejoin=null;speak("You're back on the route.");draw()}else{announce();setBanner();return}}
   mainD=lastD;announce();setBanner()}
 function announce(){const m=nextMan();if(m){const dd=m.d-lastD;
-    if(m.type!=="end"&&m.type!=="straight"){if(dd<=450&&dd>150&&!m.a1){m.a1=1;speak("In "+sayDist(dd)+", "+lc(instr(m)))}if(dd<=60&&!m.a2){m.a1=1;m.a2=1;speak(instr(m))}}
+    if(m.type!=="end"&&m.type!=="straight"){const W=PDV.get().early?800:450;if(dd<=W&&dd>150&&!m.a1){m.a1=1;speak("In "+sayDist(dd)+", "+lc(instr(m)))}if(dd<=60&&!m.a2){m.a1=1;m.a2=1;speak(instr(m))}}
     else if(m.type==="straight"&&dd<=60&&!m.a2){m.a2=1;speak(instr(m))}
     else if(m.type==="end"&&pl!==main&&dd<=40&&!m.a2){m.a2=1}}
   if(pl===main){for(const s of main.stops){if(s.done)continue;const dd=s.d-mainD;
-      if(dd<=250&&dd>60&&!s.a1){s.a1=1;speak("Stop "+s.n+" coming up"+(s.side?" on the "+s.side:"")+(s.label?", "+sayName(s.label):""))}
-      if(dd<=25&&!s.a2){s.a1=s.a2=1;speak("Stop "+s.n+(s.time?", "+s.time.replace(/\s*AM/i," a m").replace(/\s*PM/i," p m"):""));}
+      if(dd<=250&&dd>60&&!s.a1){s.a1=1;if(PDV.get().stops)speak("Stop "+s.n+" coming up"+(s.side?" on the "+s.side:"")+(s.label?", "+sayName(s.label):""))}
+      if(dd<=25&&!s.a2){s.a1=s.a2=1;if(PDV.get().stops)speak("Stop "+s.n+(s.time?", "+s.time.replace(/\s*AM/i," a m").replace(/\s*PM/i," p m"):""));}
       if(dd<-30||(s.a2&&dd<-10)){s.done=1;try{draw()}catch(e){}const nx=nextStop();if(!nx&&!NAV.fin){NAV.fin=1;speak("That was the last stop.")}}
       break}
     const end=pl.man[pl.man.length-1];if(pl.total-lastD<30&&!end.a2){end.a2=1;speak(instr(end))}}}

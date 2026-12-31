@@ -247,6 +247,7 @@ html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=
 /* status colours, every look: off grey, on duty green, driving yellow */
 html .st.off{background:#3a3b41!important;color:#f1efe9!important}html .st.on{background:#1f8a4c!important;color:#fff!important}html .st.dr{background:#f5b800!important;color:#17181b!important}
 html .status-on .dot{background:#3fcf7a;box-shadow:0 0 0 4px #3fcf7a33}html .status-dr .dot{background:#f5b800;box-shadow:0 0 0 4px #f5b80033}
+#dSet input[type=checkbox],#dSet input[type=range]{accent-color:var(--acc,#f5b800)}
 </style>
 </head>
 <body>
@@ -313,8 +314,7 @@ html .status-on .dot{background:#3fcf7a;box-shadow:0 0 0 4px #3fcf7a33}html .sta
     <div class="runs" id="runList"></div>
     <div class="card" style="margin-top:14px"><h3>Driver tools</h3><p class="small muted" style="margin:4px 0 8px">Tools already built, opened from here. More get added as they're made.</p><div class="row">
       <a class="btn ghost sm" href="https://claude.ai/artifact/SNqWzvsEAKWnGgMff2mKTx" target="_blank" rel="noopener" style="text-decoration:none;text-align:center;display:flex;align-items:center;justify-content:center">Seating plan</a>
-      <a class="btn ghost sm" href="https://claude.ai/artifact/1XvL4Zgq5mVyiiUdaiGLno" target="_blank" rel="noopener" style="text-decoration:none;text-align:center;display:flex;align-items:center;justify-content:center">Route map maker</a>
-      <a class="btn ghost sm" href="https://claude.ai/artifact/Scdj25KyB9vwNhcMSjSoGm" target="_blank" rel="noopener" style="text-decoration:none;text-align:center;display:flex;align-items:center;justify-content:center">Red Deer school boundaries</a></div></div>
+      <a class="btn ghost sm" href="https://claude.ai/artifact/1XvL4Zgq5mVyiiUdaiGLno" target="_blank" rel="noopener" style="text-decoration:none;text-align:center;display:flex;align-items:center;justify-content:center">Route map maker</a></div></div>
     <div class="card"><h3>Student info</h3><p class="small muted" style="margin:6px 0 0">In the full app, dispatch would load each run's current roster here (names, stops, transfers, parent contacts). It's left out of the beta so no student info sits in a test app.</p></div>
   </div>
   <div id="runShow" hidden>
@@ -431,6 +431,14 @@ html .status-on .dot{background:#3fcf7a;box-shadow:0 0 0 4px #3fcf7a33}html .sta
   <div class="grid2"><div><label for="stSkin">App look</label><select id="stSkin"><option value="bus">School bus yellow</option><option value="prairie">Prairie red</option><option value="classic">Original</option></select></div>
   <div><label for="stMode">Light or dark</label><select id="stMode"><option value="auto">Match my phone</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div>
   <label for="stCo">Company</label><select id="stCo"><option>Prairie</option><option>Southland</option><option>Cold Lake</option><option>McCluskey</option><option>Montgomery</option><option>Pacific Western</option></select>
+  <h3 style="margin:18px 0 0;font-size:17px">Navigation voice</h3>
+  <label for="vcVoice">Voice</label><select id="vcVoice"><option value="">Automatic</option></select>
+  <div class="grid2"><div><label for="vcRate">Speed</label><select id="vcRate"><option value="0.8">Slow</option><option value="0.9">A bit slower</option><option value="1">Normal</option><option value="1.15">A bit faster</option><option value="1.3">Fast</option></select></div>
+  <div><label for="vcVol">Volume</label><input id="vcVol" type="range" min="0.2" max="1" step="0.1" style="width:100%;margin-top:10px"></div></div>
+  <label style="display:flex;gap:10px;align-items:center;margin-top:12px;font-weight:500"><input type="checkbox" id="vcChime" style="width:22px;height:22px"> Chime before each direction</label>
+  <label style="display:flex;gap:10px;align-items:center;margin-top:8px;font-weight:500"><input type="checkbox" id="vcEarly" style="width:22px;height:22px"> Earlier turn warnings (800 m, good for highways)</label>
+  <label style="display:flex;gap:10px;align-items:center;margin-top:8px;font-weight:500"><input type="checkbox" id="vcStops" style="width:22px;height:22px"> Call out stops</label>
+  <button type="button" class="btn ghost sm" id="vcTest" style="margin-top:10px">🔊 Test voice</button>
   <label for="stBus">Regular bus #</label><input id="stBus" inputmode="numeric" autocomplete="off">
   <label for="stLoc">Location (for the timesheet)</label><select id="stLoc"></select>
   <label for="stBase">School run base pay (hours per day)</label><input id="stBase" type="number" min="0" max="12" step="0.25" inputmode="decimal">
@@ -878,7 +886,7 @@ $("clockRun").onclick=()=>{go("clock");openStatus("dr",{what:ROUTES[run][sec].na
 let dv=[],di=0,voice=true,tts=null,lock=null;
 const spoken=t=>t.replace(/\(([^)]*)\)/g,", $1,").replace(/\bRge Rd\b/g,"Range Road").replace(/\bTwp Rd\b/g,"Township Road").replace(/\bRd\b/g,"Road").replace(/\bSt\b/g,"Street").replace(/\bAve\b/g,"Avenue").replace(/\bHwy\b/g,"Highway").replace(/\bCl\b/g,"Close").replace(/\s+,/g,",").replace(/,\s*,/g,",");
 function speak(t){if(!voice)return;const s=spoken(t);
-  if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.rate=.95;speechSynthesis.speak(u);return}catch(e){}}
+  if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){try{if(window.PDV){PDV.say(s,{rate:.95,chime:false});return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.rate=.95;speechSynthesis.speak(u);return}catch(e){}}
   if(tts)tts.speak(s).catch(()=>{});}
 function dShow(){const s=dv[di];const isN=!!s.note;$("dvN").textContent=isN?"Note":"Step "+(dv.slice(0,di+1).filter(x=>!x.note).length)+" of "+dv.filter(x=>!x.note).length;
   $("dvSay").innerHTML=tag(s.note||s.t);const nx=dv[di+1];$("dvNext").textContent=nx?"Then: "+(nx.note?"Note: "+nx.note:nx.t):"Last step";speak(s.note?"Note. "+s.note:s.t)}
@@ -1162,5 +1170,16 @@ window.claude?.hot?.snapshot?.(()=>({v:location.hash.slice(1)}));
 </script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="nav.js"></script>
+<script>
+(function(){const $=id=>document.getElementById(id);if(!window.PDV)return;
+function fill(){const s=PDV.get(),sel=$("vcVoice"),vs=PDV.voices();sel.innerHTML='<option value="">Automatic</option>'+vs.map(v=>'<option value="'+v.voiceURI.replace(/"/g,"&quot;")+'">'+(v.name.replace(/^(Google|Microsoft)\s*/,"").replace(/\s*\(.*\)$/,"")||v.name)+' · '+v.lang+'</option>').join("");
+  sel.value=vs.some(v=>v.voiceURI===s.uri)?s.uri:"";$("vcRate").value=String(s.rate);$("vcVol").value=s.vol;$("vcChime").checked=s.chime;$("vcEarly").checked=s.early;$("vcStops").checked=s.stops}
+function save(){PDV.set({uri:$("vcVoice").value,rate:+$("vcRate").value,vol:+$("vcVol").value,chime:$("vcChime").checked,early:$("vcEarly").checked,stops:$("vcStops").checked})}
+["vcVoice","vcRate","vcVol","vcChime","vcEarly","vcStops"].forEach(id=>$(id).addEventListener("change",save));
+$("vcTest").onclick=()=>{save();PDV.say("In 400 metres, turn left onto Gaetz Avenue")};
+fill();try{speechSynthesis.addEventListener("voiceschanged",fill)}catch(e){}
+const d=$("dSet");new MutationObserver(()=>{if(d.open)fill()}).observe(d,{attributes:true,attributeFilter:["open"]});
+})();
+</script>
 </body>
 </html>

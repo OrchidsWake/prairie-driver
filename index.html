@@ -164,6 +164,11 @@ textarea{min-height:80px}
 .nv-bar .end{background:#c62d1f}
 .nv-pin{background:var(--y);color:#16181b;border:3px solid #16181b;border-radius:50%;font:800 14px/24px Barlow,sans-serif;text-align:center}
 .nv-pin.done{background:#9aa0a6}
+#signin{position:fixed;inset:0;z-index:60;background:var(--y);display:flex;align-items:center;justify-content:center;padding:20px}
+#signin form{background:var(--card);border-radius:18px;padding:22px;width:min(420px,100%)}
+#signin h2{font-size:36px;font-weight:800}#signin p{margin:6px 0}#siErr{color:var(--red);font-weight:600;min-height:1.2em}
+#signin .btn{width:100%;margin-top:6px}.linkbtn2{display:block;width:100%;background:none;border:0;color:var(--mute);text-decoration:underline;min-height:44px;font-size:15px}
+.whob{background:none;border:0;font-weight:700;font-size:14px;color:var(--yink);min-height:40px;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -207,6 +212,9 @@ textarea{min-height:80px}
   <div class="card"><h3>By pay code</h3><div class="bytype" id="byType"></div></div>
   <div class="card"><h3>Ready for the portal</h3><p class="small muted" style="margin:4px 0 8px">Only what you have to log: school run time past your base (worked out for you) and any other work. Laid out like the Timesheet Entry form. Copy a day, put it in, then tick Entered.</p><div id="portal"></div></div>
   <div class="card"><h3>Every entry</h3><div id="sheetDays"></div></div>
+  <div class="card" id="adminCard" hidden><div class="row" style="align-items:baseline"><h3 style="flex:1 1 auto">All drivers this week</h3><button class="btn ghost sm" id="adRef" style="flex:0 0 auto">Refresh</button></div>
+    <p class="small muted" style="margin:4px 0 8px">Only you see this (admin). Testers' entries as they log them.</p><div id="adList"></div><h3 style="margin-top:14px">Problem reports</h3><div id="adRep"></div></div>
+  <button class="btn ghost" id="repBtn" style="width:100%;margin-bottom:14px">Report a problem</button>
 </section>
 
 <section class="view" id="v-runs">
@@ -380,6 +388,11 @@ textarea{min-height:80px}
   <div class="row" style="margin-top:16px"><button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn stop sm" id="eDel" value="del" formnovalidate style="flex:0 0 auto">Delete</button><button class="btn y" value="ok">Save</button></div>
 </form></dialog>
 
+<dialog id="dRep"><form method="dialog" id="fRep">
+  <h3>Report a problem</h3><p class="small muted" style="margin:0">What went wrong, or what should work differently? It goes straight to the app's admin.</p>
+  <label for="rpTxt">What happened</label><textarea id="rpTxt" maxlength="1000" style="min-height:120px"></textarea>
+  <div class="row" style="margin-top:16px"><button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn y" value="ok">Send</button></div>
+</form></dialog>
 <dialog id="dPost"><form method="dialog" id="fPost">
   <h3>New post</h3>
   <label for="pKind">Kind</label><select id="pKind"><option value="news">News</option><option value="training">Training</option></select>
@@ -397,6 +410,8 @@ textarea{min-height:80px}
 </div>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="config.js"></script>
+<script src="cloud.js"></script>
 <script src="runs.js"></script>
 <script>
 {
@@ -897,6 +912,22 @@ rfDraw();
 /* news without an account: sample posts */
 if(!window.claude?.use){posts=[{id:"s1",kind:"news",title:"Sample post",body:"News from the office shows up here. In the full version, dispatch and supervisors post updates, and every driver sees them.",at:Date.now()},{id:"s2",kind:"training",title:"Sample training post",body:"Training material and newsletters get posted here too.",at:Date.now()-864e5}];setTimeout(renderPosts,0)}
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+/* admin view + problem reports (online accounts only) */
+async function adLoad(){if(!window.PDCLOUD)return;const {fs}=await PDCLOUD.ready;const w0=weekStart(new Date()).getTime();
+  try{const [pr,en,rp]=await Promise.all([fs.collectionGroup("profile").get(),fs.collectionGroup("entries").get(),fs.collection("reports").orderBy("at","desc").limit(30).get()]);
+    const names={};pr.forEach(d=>{names[d.ref.parent.parent.id]=d.data().name||d.data().email});const by={};
+    en.forEach(d=>{const e=d.data(),u=d.ref.parent.parent.id;if(!isEntry(e)||!(e.start>=w0))return;const b=by[u]||(by[u]={ms:0,days:new Set(),km:0,last:0});b.ms+=dur(e);b.days.add(startOf(new Date(e.start)).getTime());if(e.odo2&&e.odo1)b.km+=Math.max(0,e.odo2-e.odo1);b.last=Math.max(b.last,e.start)});
+    const ids=Object.keys({...names,...by});
+    $("adList").innerHTML=ids.length?'<table class="stack" style="width:100%"><thead><tr><th>Driver</th><th>Hours</th><th>Days</th><th>Last entry</th></tr></thead><tbody>'+ids.map(u=>{const b=by[u];return`<tr><td>${esc(names[u]||"Driver")}</td><td>${b?hrs(b.ms):"0.00"}</td><td>${b?b.days.size:0}</td><td>${b?esc(new Date(b.last).toLocaleString([], {weekday:"short",hour:"numeric",minute:"2-digit"})):"none yet"}</td></tr>`}).join("")+"</tbody></table>":'<p class="muted small">No drivers yet.</p>';
+    $("adRep").innerHTML=rp.size?rp.docs.map(d=>{const r=d.data();return`<div class="post"><div class="k">${esc(r.name||"")} · ${esc(new Date(r.at).toLocaleString())}</div><p>${esc(r.text)}</p></div>`}).join(""):'<p class="muted small">No reports.</p>'}
+  catch(e){$("adList").innerHTML='<p class="small" style="color:var(--red)">Couldn\'t load: '+esc(e.message)+'</p>'}}
+$("adRef").onclick=adLoad;
+$("repBtn").onclick=()=>{$("rpTxt").value="";$("dRep").showModal()};
+$("fRep").addEventListener("submit",async ev=>{if(ev.submitter?.value!=="ok")return;const txt=$("rpTxt").value.trim();if(!txt)return;
+  if(!window.PDCLOUD){toast("Reports need an account (coming soon)");return}
+  try{const {fs}=await PDCLOUD.ready;const u=await PDCLOUD.user();await fs.collection("reports").add({text:txt,at:Date.now(),uid:u.uid,name:u.displayName||u.email,page:location.hash,ua:navigator.userAgent.slice(0,200),ver:"beta"});toast("Sent, thanks!")}catch(e){toast("Couldn't send: "+e.message)}});
+if(window.PDCLOUD){PDCLOUD.user().then(async u=>{const {fs}=await PDCLOUD.ready;fs.doc("users/"+u.uid+"/profile/info").set({name:u.displayName||"",email:u.email,seen:Date.now()},{merge:true}).catch(()=>{});
+  try{await fs.collection("adminCheck").limit(1).get();$("adminCard").hidden=false;adLoad()}catch(e){}})}
 /* ---------- connect capabilities ---------- */
 (async()=>{
   if(!window.claude?.use)return;

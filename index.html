@@ -286,6 +286,7 @@ textarea{min-height:80px}
   <div class="card"><div class="row" style="align-items:baseline"><h3 style="flex:1 1 auto">Time off</h3><button class="btn ghost sm" id="toNew" style="flex:0 0 auto">+ Request</button></div><div id="toList"></div></div>
   <div class="card"><div class="row" style="align-items:baseline"><h3 style="flex:1 1 auto">Tax slips and documents</h3><label class="btn ghost sm" for="dcIn" style="flex:0 0 auto;display:flex;align-items:center;justify-content:center;cursor:pointer">+ Add</label></div>
     <input id="dcIn" type="file" accept="image/*,application/pdf" hidden><p class="small muted" style="margin:4px 0 8px">T4s, ROEs, certificates. Kept on this phone only.</p><div id="dcList"></div></div>
+  <a class="btn dark" id="ukgBtn" href="https://play.google.com/store/apps/details?id=com.ukg.oneapp" target="_blank" rel="noopener" style="width:100%;margin-bottom:10px;display:flex;align-items:center;justify-content:center;text-decoration:none">Open UKG</a>
   <button class="btn ghost" id="pySet" style="width:100%;margin-bottom:14px">Pay rates and pay period</button>
   <p class="small muted">In the full version, Prairie's payroll fills this in: real stubs, T4s and time off balances, so drivers don't need UKG.</p>
 </section>
@@ -957,6 +958,7 @@ $("fRep").addEventListener("submit",async ev=>{if(ev.submitter?.value!=="ok")ret
 if(window.PDCLOUD){PDCLOUD.user().then(async u=>{const {fs}=await PDCLOUD.ready;fs.doc("users/"+u.uid+"/profile/info").set({name:u.displayName||"",email:u.email,seen:Date.now()},{merge:true}).catch(()=>{});
   try{await fs.collection("adminCheck").limit(1).get();$("adminCard").hidden=false;adLoad();adTimeOff()}catch(e){}})}
 /* ---------- Pay ---------- */
+{const a=$("ukgBtn"),ua=navigator.userAgent;if(/iPhone|iPad|iPod/.test(ua))a.href="https://apps.apple.com/ca/app/ukg-pro/id6445849909";else if(/Android/.test(ua))a.href="intent://#Intent;package=com.ukg.oneapp;S.browser_fallback_url="+encodeURIComponent("https://play.google.com/store/apps/details?id=com.ukg.oneapp")+";end";}
 const PAYK="pd_pay";let pay={rate:0,over:{},start:"",len:14,lag:5},pyOff=0,toList=[];
 try{Object.assign(pay,JSON.parse(localStorage.getItem(PAYK)||"{}"))}catch(e){}
 const money=n=>"$"+(Math.round(n*100)/100).toLocaleString("en-CA",{minimumFractionDigits:2,maximumFractionDigits:2});

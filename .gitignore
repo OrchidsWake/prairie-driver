@@ -1,0 +1,5 @@
+# never commit private data
+*private*
+*Runs*.json
+*.xlsx
+*.pdf

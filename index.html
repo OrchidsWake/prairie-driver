@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prairie Driver</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f5b800">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<meta name="description" content="A phone app for school bus drivers. Clock in and out by kind of work, keep a timesheet with odometer readings, pull up turn by turn directions for a run and have them read aloud, turn a pasted or uploaded route into Google Maps navigation links with every stop pinned, and read news and training posts. Looks like a bold yellow and charcoal mobile app with a bottom tab bar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f2ec,#121417);--card:light-dark(#ffffff,#1d2025);--ink:light-dark(#16181b,#f1efe9);--mute:light-dark(#5d6168,#a3a7ad);
+--line:light-dark(#e2ded3,#2c3037);--y:#f5b800;--yink:#16181b;--char:light-dark(#1c1f24,#0b0c0e);--red:light-dark(#c62d1f,#ff6b5c);--go:light-dark(#1d7a46,#4fd18b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3,.big{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+header{background:var(--y);color:var(--yink);padding:14px 16px 12px;display:flex;align-items:center;gap:12px}
+header h1{font-size:30px;font-weight:800;flex:1}
+header .who{font-size:14px;font-weight:600;opacity:.8}
+.beta{font-size:12px;font-weight:700;background:var(--yink);color:var(--y);border-radius:6px;padding:2px 7px;vertical-align:middle}
+main{max-width:720px;margin:0 auto;padding:16px}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.clock{background:var(--char);color:#f1efe9;border:0;padding:20px}
+.clock .state{font-size:15px;font-weight:600;color:#c9ccd1}
+.clock .timer{font-family:"Barlow Condensed";font-size:72px;font-weight:700;line-height:1;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.clock .what{font-size:19px;font-weight:600}
+.clock .since{color:#c9ccd1;font-size:15px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#7b8088;margin-right:6px}
+.on-clock .dot{background:#4fd18b;box-shadow:0 0 0 4px #4fd18b33}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1 1 140px}
+.btn{min-height:52px;border-radius:12px;border:0;font-weight:700;font-size:18px;padding:10px 16px}
+.btn.y{background:var(--y);color:var(--yink)}
+.btn.dark{background:#2d3138;color:#f1efe9}
+.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--ink)}
+.btn.stop{background:var(--red);color:#fff}
+.btn.sm{min-height:44px;font-size:16px;padding:6px 12px}
+.types{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px}
+.type{min-height:64px;border-radius:12px;border:2px solid #3a3f47;background:#25292f;color:#f1efe9;font-weight:700;font-size:17px;text-align:left;padding:10px 12px;line-height:1.2}
+.type small{display:block;font-weight:500;font-size:13px;color:#b5b9bf}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat b{display:block;font-family:"Barlow Condensed";font-size:32px;line-height:1.05}
+.stat span{font-size:14px;color:var(--mute)}
+h2{font-size:26px;font-weight:700;margin:6px 0 10px}
+h3{font-size:20px;font-weight:700}
+.list{list-style:none;margin:0;padding:0}
+button.entry{width:100%;background:none;border:0;border-top:1px solid var(--line);border-radius:0;text-align:left;color:inherit;font:inherit;display:grid;grid-template-columns:6px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.list li:first-child .entry{border-top:0}
+.entry .bar{align-self:stretch;border-radius:3px;background:var(--y)}
+.entry .t{font-weight:700}
+.entry .s{font-size:14px;color:var(--mute)}
+.entry .h{font-family:"Barlow Condensed";font-size:24px;font-weight:700;text-align:right}
+.day{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 4px;font-weight:700}
+.day span{color:var(--mute);font-weight:600}
+.muted{color:var(--mute)}.small{font-size:14px}
+.pager{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.pager .lbl{flex:1;text-align:center;font-weight:700}
+.pager button{width:48px;height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-size:22px}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;background:var(--card);min-height:44px;padding:0 14px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--y);color:var(--yink)}
+.bytype{margin-top:10px}
+.bytype div{display:grid;grid-template-columns:10em minmax(0,1fr) 4em;gap:8px;align-items:center;font-size:15px;margin:6px 0}
+.bytype i{display:block;height:14px;border-radius:4px;background:var(--y)}
+.bytype em{font-style:normal;text-align:right;font-weight:700}
+.runs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.run{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;text-align:left;min-height:96px}
+.run b{font-family:"Barlow Condensed";font-size:40px;line-height:1;display:block}
+.run span{font-size:14px;color:var(--mute)}
+.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+.steps li{display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.steps li.st::before{counter-increment:s;content:counter(s);font-family:"Barlow Condensed";font-weight:700;font-size:22px;color:var(--mute)}
+.steps li.note{grid-template-columns:1fr;background:light-dark(#fff6d6,#2e2a17);border-radius:8px;padding:8px 10px;border:0;margin:6px 0;font-weight:600}
+.steps li.cur{background:light-dark(#fff3c4,#3a3317);border-radius:8px}
+.stop-tag{display:inline-block;background:var(--y);color:var(--yink);border-radius:5px;padding:0 6px;font-weight:700;font-size:14px}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--char);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.tabs button{background:none;border:0;color:#a9adb3;min-height:66px;font-weight:700;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.tabs button[aria-current=page]{color:var(--y)}
+.tabs svg{width:26px;height:26px}
+dialog{border:0;border-radius:16px;padding:0;width:min(520px,94vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0009}
+dialog form{padding:18px}
+dialog h3{margin-bottom:10px;font-size:24px}
+label{display:block;font-weight:600;font-size:15px;margin:10px 0 4px}
+input,select,textarea{width:100%;font-size:16px;min-height:48px;border-radius:10px;border:2px solid var(--line);background:var(--bg);padding:8px 10px}
+textarea{min-height:80px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.drive{position:fixed;inset:0;background:#0b0c0e;color:#f6f4ee;z-index:20;display:none;flex-direction:column;padding:16px;padding-top:max(16px,env(safe-area-inset-top))}
+.drive.on{display:flex}
+.drive .top{display:flex;align-items:center;gap:10px;color:#b9bcc2;font-weight:600}
+.drive .top span{flex:1}
+.drive .n{font-family:"Barlow Condensed";color:var(--y);font-size:28px;font-weight:700;margin-top:10px}
+.drive .say{font-family:"Barlow Condensed";font-size:clamp(34px,8vw,64px);font-weight:700;line-height:1.1;flex:1;overflow:auto;padding:8px 0}
+.drive .next{color:#9da1a8;font-size:18px;border-top:1px solid #2a2d33;padding:10px 0}
+.drive .ctl{display:grid;grid-template-columns:1fr 1fr 2fr;gap:10px}
+.drive .ctl button{min-height:84px;border-radius:16px;border:0;font-size:22px;font-weight:800}
+.post{border-top:1px solid var(--line);padding:14px 0}
+.post:first-child{border-top:0;padding-top:0}
+.post .k{font-size:13px;font-weight:700;color:var(--mute)}
+.post h3{margin:2px 0 6px}
+.post p{margin:0;white-space:pre-wrap}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:20px;padding:1px 9px;background:var(--y);color:var(--yink);margin-right:6px}
+.pill.tr{background:#2e6f8e;color:#fff}
+.status3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.st{min-height:88px;border-radius:14px;border:3px solid transparent;font-family:"Barlow Condensed";font-size:24px;font-weight:700;line-height:1.05;padding:8px}
+.st small{display:block;font-family:Barlow;font-size:13px;font-weight:600;opacity:.8;margin-top:4px}
+.st.off{background:#2d3138;color:#f1efe9}.st.on{background:#2e6f8e;color:#fff}.st.dr{background:var(--y);color:var(--yink)}
+.st[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px #ffffff33}
+.st[aria-pressed=true] small::before{content:"● "}
+.status-off .dot{background:#7b8088}.status-on .dot{background:#5cb3dd;box-shadow:0 0 0 4px #5cb3dd33}.status-dr .dot{background:var(--y);box-shadow:0 0 0 4px #f5b80033}
+.prompt{background:var(--y);color:var(--yink);border-radius:12px;padding:14px;margin-top:14px}
+.prompt b{font-family:"Barlow Condensed";font-size:24px;display:block;line-height:1.1}
+.prompt .btn{margin-top:10px;width:100%}
+.prompt.nag{animation:nag 1.2s ease-in-out infinite}
+@keyframes nag{50%{box-shadow:0 0 0 6px #f5b80066}}
+.signon{width:100%;margin-top:14px;min-height:76px;font-size:24px;text-align:left;padding:12px 16px}
+.signon small{display:block;font-size:15px;font-weight:600;opacity:.75}
+.linkbtn{background:none;border:0;color:#c9ccd1;text-decoration:underline;font-size:15px;padding:10px 0;min-height:44px}
+.pe{border-top:1px solid var(--line);padding:12px 0}.pe:first-child{border-top:0}
+.pe dl{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:2px 10px;margin:0 0 8px;font-size:15px}
+.pe dt{color:var(--mute)}.pe dd{margin:0;font-weight:600}
+.pe.done{opacity:.55}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
+.toast.on{opacity:1}
+.drive.on~.toast{bottom:auto;top:70px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.gm .stop{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;align-items:center;border-top:1px solid var(--line);padding:8px 0}
+.gm .stop:first-child{border-top:0}
+.gm .num{font-family:"Barlow Condensed";font-size:22px;font-weight:700;text-align:center}
+.gm .stop input{min-height:44px}
+.gm .stop .tm{font-size:13px;color:var(--mute);margin-top:2px}
+.gm .stop .ap{color:var(--red);font-weight:700}
+.gm .mv{display:flex;gap:4px}.gm .mv button{width:40px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-weight:800}
+.gm .leg{display:flex;flex-direction:column;justify-content:center;background:var(--y);color:var(--yink);text-decoration:none;border-radius:14px;padding:12px 16px;margin-top:10px;min-height:72px}
+.gm .leg b{font-family:"Barlow Condensed";font-size:26px;line-height:1.05}
+.gm .leg span{font-size:14px;font-weight:600}
+.gm .leg.done{opacity:.55}
+.gm .src{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.gmq{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding:8px 0}.gmq:first-child{border-top:0}
+.gmq button.open{flex:1;text-align:left;background:none;border:0;font-weight:700;min-height:44px;padding:0}
+#nav{position:fixed;inset:0;z-index:40;background:#0b0c0e;display:none;flex-direction:column}
+#nav.on{display:flex}
+.nv-top{display:flex;gap:12px;align-items:center;background:#1d6b3a;color:#fff;padding:12px 14px;padding-top:max(12px,env(safe-area-inset-top))}
+.nv-ar{font-size:46px;line-height:1;width:56px;text-align:center}
+.nv-tx b{display:block;font-family:"Barlow Condensed";font-size:34px;line-height:1}
+.nv-tx span{font-family:"Barlow Condensed";font-size:24px;font-weight:700;line-height:1.1}
+#nvMap{flex:1;min-height:0}
+.nv-stop{background:var(--y);color:var(--yink);padding:8px 14px}
+.nv-stop b{font-family:"Barlow Condensed";font-size:24px;margin-right:8px}
+.nv-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;background:#0b0c0e;padding:8px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.nv-bar button{min-height:56px;border:0;border-radius:12px;background:#2d3138;color:#fff;font-weight:700;font-size:16px}
+.nv-bar .end{background:#c62d1f}
+.nv-pin{background:var(--y);color:#16181b;border:3px solid #16181b;border-radius:50%;font:800 14px/24px Barlow,sans-serif;text-align:center}
+.nv-pin.done{background:#9aa0a6}
+</style>
+</head>
+<body>
+<header><h1>Prairie Driver <span class="beta">BETA</span></h1><div class="who" id="who"></div></header>
+<main>
+<section class="view on" id="v-clock">
+  <div class="card clock" id="clockCard">
+    <div class="state"><span class="dot"></span><span id="stateTxt">Off the clock</span></div>
+    <div class="timer" id="timer">0:00:00</div>
+    <div class="what" id="what">Pick what you're starting</div>
+    <div class="since" id="since"></div>
+    <div id="clockBtns"></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="sToday">0.00</b><span>hours today</span></div>
+    <div class="stat"><b id="sWeek">0.00</b><span>hours this week</span></div>
+    <div class="stat"><b id="sKm">0</b><span>km this week</span></div>
+  </div>
+  <div class="card" id="baseCard"><div class="row" style="align-items:baseline"><h3 style="flex:1 1 auto">School run today</h3><b id="baseNum" class="big" style="flex:0 0 auto;font-size:26px"></b></div>
+    <div style="height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin:8px 0 6px;display:flex"><i id="baseBar" style="background:var(--y);display:block"></i><i id="otBar" style="background:var(--red);display:block"></i></div>
+    <p class="small muted" id="baseTxt" style="margin:0"></p></div>
+  <div class="card">
+    <div class="row" style="align-items:center"><h2 style="margin:0">Today</h2><button class="btn ghost sm" id="addManual" style="flex:0 0 auto">+ Add missed time</button></div>
+    <ul class="list" id="todayList"></ul>
+  </div>
+  <p class="small muted" id="storeNote"></p>
+</section>
+
+<section class="view" id="v-sheet">
+  <div class="pager"><button id="prevP" aria-label="Previous period">‹</button><div class="lbl" id="pLbl"></div><button id="nextP" aria-label="Next period">›</button></div>
+  <div class="row" style="align-items:center;margin-bottom:12px">
+    <div class="seg" role="group" aria-label="Period length" style="flex:0 0 auto"><button id="len1" aria-pressed="true">1 week</button><button id="len2" aria-pressed="false">2 weeks</button></div>
+    <button class="btn ghost sm" id="copySheet" style="flex:0 0 auto">Copy</button>
+    <button class="btn ghost sm" id="dlSheet" style="flex:0 0 auto" hidden>Download CSV</button>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="pHrs">0.00</b><span>hours</span></div>
+    <div class="stat"><b id="pDays">0</b><span>days worked</span></div>
+    <div class="stat"><b id="pKm">0</b><span>km driven</span></div>
+  </div>
+  <div class="card"><h3>By pay code</h3><div class="bytype" id="byType"></div></div>
+  <div class="card"><h3>Ready for the portal</h3><p class="small muted" style="margin:4px 0 8px">Only what you have to log: school run time past your base (worked out for you) and any other work. Laid out like the Timesheet Entry form. Copy a day, put it in, then tick Entered.</p><div id="portal"></div></div>
+  <div class="card"><h3>Every entry</h3><div id="sheetDays"></div></div>
+</section>
+
+<section class="view" id="v-runs">
+  <div id="runPick">
+    <div class="card gm" style="border:3px solid var(--y)"><h3 style="font-size:26px">Got a route last minute?</h3>
+      <p class="small muted" style="margin:4px 0 10px">Paste the email or add the route PDF. Every stop gets pinned and the app talks you through it, no stop limit.</p>
+      <button class="btn y" id="gmNew" style="width:100%">Route → Google Maps</button>
+      <div id="gmSaved" style="margin-top:8px"></div></div>
+    <div class="card" id="runsFile"><h3>Your runs</h3>
+      <p class="small muted" style="margin:4px 0 8px" id="rfTxt"></p>
+      <label class="btn ghost sm" for="rfIn" style="display:flex;align-items:center;justify-content:center;cursor:pointer">Load a runs file</label>
+      <input id="rfIn" type="file" accept=".json,application/json" hidden>
+      <div id="rfList"></div></div>
+    <h2>Pick your run</h2>
+    <p class="muted small" style="margin-top:-4px">Latest turn by turns. Covering a run as a spare? Pick it here and use drive mode to have each step read out.</p>
+    <div class="runs" id="runList"></div>
+    <div class="card" style="margin-top:14px"><h3>Driver tools</h3><p class="small muted" style="margin:4px 0 8px">Tools already built, opened from here. More get added as they're made.</p><div class="row">
+      <a class="btn ghost sm" href="https://claude.ai/artifact/SNqWzvsEAKWnGgMff2mKTx" target="_blank" rel="noopener" style="text-decoration:none;text-align:center;display:flex;align-items:center;justify-content:center">Seating plan</a>
+      <a class="btn ghost sm" href="https://claude.ai/artifact/1XvL4Zgq5mVyiiUdaiGLno" target="_blank" rel="noopener" style="text-decoration:none;text-align:center;display:flex;align-items:center;justify-content:center">Route map maker</a>
+      <a class="btn ghost sm" href="https://claude.ai/artifact/Scdj25KyB9vwNhcMSjSoGm" target="_blank" rel="noopener" style="text-decoration:none;text-align:center;display:flex;align-items:center;justify-content:center">Red Deer school boundaries</a></div></div>
+    <div class="card"><h3>Student info</h3><p class="small muted" style="margin:6px 0 0">In the full app, dispatch would load each run's current roster here (names, stops, transfers, parent contacts). It's left out of the beta so no student info sits in a test app.</p></div>
+  </div>
+  <div id="runShow" hidden>
+    <div class="row" style="align-items:center;margin-bottom:10px"><button class="btn ghost sm" id="backRuns" style="flex:0 0 auto">‹ All runs</button><h2 id="runTitle" style="margin:0"></h2></div>
+    <div class="seg" role="group" aria-label="Morning or afternoon" id="secSeg" style="margin-bottom:12px"></div>
+    <div class="row" style="margin-bottom:12px"><button class="btn y" id="startDrive">▶ Navigate</button><button class="btn ghost" id="simDrive" hidden>Practice drive</button><button class="btn dark" id="clockRun">Start driving this run</button></div>
+    <div class="card" style="padding-top:6px;padding-bottom:6px"><ol class="steps" id="stepList"></ol></div>
+    <p class="small muted" id="runSrc"></p>
+  </div>
+  <div id="gmShow" class="gm" hidden>
+    <div class="row" style="align-items:center;margin-bottom:10px"><button class="btn ghost sm" id="gmBack" style="flex:0 0 auto">‹ All runs</button><h2 style="margin:0">Route to Google Maps</h2></div>
+    <div class="card" id="gmIn">
+      <h3>1. Give it the route</h3>
+      <label for="gmText">Paste the email or the stop list</label>
+      <textarea id="gmText" style="min-height:120px" placeholder="Copy the route out of the email and paste it here"></textarea>
+      <label for="gmFile">Or add the route PDF</label>
+      <input id="gmFile" type="file" accept="application/pdf,.pdf">
+      <div class="grid2"><div><label for="gmTown">Town the stops are in</label><input id="gmTown" autocomplete="off" placeholder="e.g. Red Deer, AB"></div>
+      <div><label for="gmWhich">Which run</label><select id="gmWhich"><option value="am">Morning</option><option value="pm">Afternoon</option></select></div></div>
+      <button class="btn y" id="gmFind" style="width:100%;margin-top:14px">Find the stops</button>
+      <p class="small" id="gmStatus" style="margin:8px 0 0"></p>
+    </div>
+    <div class="card" id="gmCheck" hidden>
+      <div class="row" style="align-items:baseline"><h3 style="flex:1 1 auto">2. Check the stops</h3><span class="small muted" id="gmCount" style="flex:0 0 auto"></span></div>
+      <label for="gmName">Route name</label><input id="gmName" autocomplete="off" placeholder="e.g. 606F morning">
+      <p class="small muted" style="margin:10px 0 4px">In driving order. Fix any address, or paste coordinates (long press the spot in Google Maps and copy the numbers). Red ones weren't found on the map: fix the address or paste coordinates.</p>
+      <ol id="gmStops" style="list-style:none;margin:0;padding:0"></ol>
+      <div class="row" style="margin-top:8px"><button class="btn ghost sm" id="gmAdd">+ Add a stop</button><button class="btn ghost sm" id="gmSave">Save route</button></div>
+    </div>
+    <div class="card" id="gmGo" hidden>
+      <h3>3. Drive it</h3>
+      <p class="small muted" style="margin:4px 0 0" hidden>Tap leg 1 when you're ready to leave. Google Maps starts talking from wherever you are and stops at each pin. Google can fit about 10 stops in one go, so longer routes come in legs: when it says you've arrived at the last stop of a leg, come back and tap the next one.</p>
+      <button class="btn y" id="gmNav" style="width:100%;margin-top:12px;min-height:64px;font-size:22px">▶ Navigate in the app</button>
+      <p class="small" id="gmNavSt" style="margin:6px 0 0"></p>
+      <p class="small muted" style="margin:14px 0 0">Backup: open it in Google Maps instead (about 10 stops per leg).</p>
+      <div id="gmLegs"></div>
+      <div class="row" style="margin-top:12px"><button class="btn dark" id="gmClock">Start driving this run</button><button class="btn ghost" id="gmCopy">Copy links</button></div>
+      <p class="small muted" style="margin:10px 0 0">Google picks its own roads between stops, so it can take a different road than the route sheet and it doesn't know about bus restrictions. In the app, roads between stops come from OpenStreetMap routing, which also doesn't know bus restrictions. If a turn looks wrong, go by the sheet.</p>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-board">
+  <div class="row" style="align-items:center"><h2 style="margin:0">News and training</h2><button class="btn ghost sm" id="newPost" style="flex:0 0 auto" hidden>+ Post</button></div>
+  <div class="seg" role="group" aria-label="Filter posts" style="margin:12px 0"><button data-f="all" aria-pressed="true">All</button><button data-f="news" aria-pressed="false">News</button><button data-f="training" aria-pressed="false">Training</button></div>
+  <div class="card" id="posts"><p class="muted">Loading posts…</p></div>
+</section>
+</main>
+
+<nav class="tabs" aria-label="Sections">
+  <button data-v="clock" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Clock</button>
+  <button data-v="sheet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 2v4M16 2v4M4 10h16M8 14h3M8 17h6"/></svg>Timesheet</button>
+  <button data-v="runs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M3 11h18M7 17v2M17 17v2M7 8h2M11 8h2M15 8h2"/></svg>Runs</button>
+  <button data-v="board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 5h16v12H8l-4 3z"/><path d="M8 9h8M8 13h5"/></svg>News</button>
+</nav>
+
+<dialog id="dStart"><form method="dialog" id="fStart">
+  <h3 id="dsTitle">Start</h3>
+  <div id="dsRouteWrap"><label for="dsRoute">Run</label><select id="dsRoute"></select></div>
+  <div class="grid2"><div><label for="dsBus">Bus #</label><input id="dsBus" inputmode="numeric" autocomplete="off"></div>
+  <div><label for="dsOdo">Odometer (km)</label><input id="dsOdo" inputmode="numeric" autocomplete="off" placeholder="optional"></div></div>
+  <label for="dsNote">Note</label><input id="dsNote" autocomplete="off" placeholder="optional, e.g. covering for a driver">
+  <div class="row" style="margin-top:16px"><button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn y" id="dsGo" value="ok">Start</button></div>
+</form></dialog>
+
+<dialog id="dSign"><form method="dialog" id="fSign">
+  <h3>Sign on to drive</h3>
+  <p class="muted small" style="margin:0">Your pre-trip time starts now.</p>
+  <div class="grid2"><div><label for="sgRoute">Run</label><select id="sgRoute"></select></div><div><label for="sgSec">Which</label><select id="sgSec"><option value="am">AM run</option><option value="pm">PM run</option><option value="kms">Mid-day / KM run</option></select></div></div>
+  <label for="sgBus">Bus #</label><input id="sgBus" inputmode="numeric" autocomplete="off">
+  <div class="row" style="margin-top:16px"><button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn y" value="ok">Start pre-trip</button></div>
+</form></dialog>
+
+<dialog id="dPre"><form method="dialog" id="fPre">
+  <h3>Did you do your pre-trip?</h3>
+  <p class="muted small" id="prWhat" style="margin:0"></p>
+  <label for="prOdo">Starting kilometers</label><input id="prOdo" inputmode="numeric" autocomplete="off" required>
+  <label for="prNote">Anything to report?</label><input id="prNote" autocomplete="off" placeholder="optional, e.g. low washer fluid">
+  <div class="row" style="margin-top:16px"><button class="btn ghost" value="cancel" formnovalidate>Not yet</button><button class="btn y" value="ok">Yes, start my run</button></div>
+</form></dialog>
+
+<dialog id="dGuide"><form method="dialog" id="fGuide">
+  <h3 id="gTitle">Want to be guided?</h3>
+  <p id="gTxt" style="margin:0"></p>
+  <div class="row" style="margin-top:16px"><button class="btn ghost" value="cancel">No thanks</button><button class="btn y" value="ok">▶ Guide me</button></div>
+</form></dialog>
+
+<dialog id="dFuel"><form method="dialog" id="fFuel">
+  <h3>Fueling</h3>
+  <div class="grid2"><div><label for="fuBus">Bus #</label><input id="fuBus" inputmode="numeric" autocomplete="off"></div><div><label for="fuOdo">Odometer (km)</label><input id="fuOdo" inputmode="numeric" autocomplete="off"></div></div>
+  <label for="fuL">Litres</label><input id="fuL" inputmode="decimal" autocomplete="off">
+  <p class="small muted" style="margin:8px 0 0">No litres yet? Leave it and add it when you clock out.</p>
+  <div class="row" style="margin-top:16px"><button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn y" value="ok" id="fuGo">Start fueling</button></div>
+</form></dialog>
+
+<dialog id="dSet"><form method="dialog" id="fSet">
+  <h3>My regular run</h3>
+  <p class="muted small" style="margin:0">This fills in automatically when you sign on. Spare drivers can leave it blank.</p>
+  <label for="stRoute">Regular run</label><select id="stRoute"></select>
+  <label for="stBus">Regular bus #</label><input id="stBus" inputmode="numeric" autocomplete="off">
+  <label for="stLoc">Location (for the timesheet)</label><select id="stLoc"></select>
+  <label for="stBase">School run base pay (hours per day)</label><input id="stBase" type="number" min="0" max="12" step="0.25" inputmode="decimal">
+  <label for="stPreAuto">Pre-trip auto paid (minutes)</label><input id="stPreAuto" type="number" min="0" max="60" inputmode="numeric">
+  <label for="stPre">Remind me about pre-trip after (minutes)</label><input id="stPre" type="number" min="5" max="60" inputmode="numeric">
+  <div class="row" style="margin-top:16px"><button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn y" value="ok">Save</button></div>
+</form></dialog>
+
+<dialog id="dStat"><form method="dialog" id="fStat">
+  <h3 id="sxTitle">On duty</h3>
+  <p class="small" id="sxPreNote" style="margin:0 0 4px;font-weight:600" hidden></p>
+  <label for="sxWhat">What are you doing?</label><select id="sxWhat"></select>
+  <div id="sxRunW"><label for="sxRun">Run</label><select id="sxRun"></select></div>
+  <div class="grid2"><div><label for="sxBus">Unit (bus #)</label><input id="sxBus" inputmode="numeric" autocomplete="off"></div>
+  <div id="sxKmW"><label for="sxKm" id="sxKmL">Kilometers</label><input id="sxKm" inputmode="numeric" autocomplete="off"></div></div>
+  <div id="sxLW"><label for="sxL">Litres</label><input id="sxL" inputmode="decimal" autocomplete="off" placeholder="or add when you're done"></div>
+  <label class="small" id="sxPreW" style="display:flex;gap:10px;align-items:center;font-weight:600" hidden><input type="checkbox" id="sxPre" style="width:24px;min-height:24px"> I did my pre-trip</label>
+  <label for="sxNote">Comment</label><input id="sxNote" autocomplete="off" maxlength="300" placeholder="optional">
+  <p class="small" id="sxErr" style="color:var(--red);margin:6px 0 0"></p>
+  <div class="row" style="margin-top:16px"><button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn y" value="ok" id="sxGo">Start</button></div>
+</form></dialog>
+
+<dialog id="dCode"><form method="dialog" id="fCode">
+  <h3>Pick a pay code</h3>
+  <label for="cdSel">Work type</label><select id="cdSel"></select>
+  <label for="cdBus">Unit (bus #)</label><input id="cdBus" inputmode="numeric" autocomplete="off">
+  <label for="cdNote">Comment</label><input id="cdNote" autocomplete="off" maxlength="300" placeholder="optional">
+  <div class="row" style="margin-top:16px"><button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn y" value="ok" id="cdGo">Start</button></div>
+</form></dialog>
+
+<dialog id="dEnd"><form method="dialog" id="fEnd">
+  <h3>Off duty</h3>
+  <p class="muted small" id="deWhat" style="margin:0"></p>
+  <label for="deOdo">End odometer (km)</label><input id="deOdo" inputmode="numeric" autocomplete="off" placeholder="optional">
+  <div id="deFuel" hidden><label for="deL">Litres</label><input id="deL" inputmode="decimal" autocomplete="off"></div>
+  <label for="deNote">How did it go?</label><textarea id="deNote" maxlength="300" placeholder="optional: late kids, road conditions, bus issues"></textarea>
+  <div class="row" style="margin-top:16px"><button class="btn ghost" value="cancel" formnovalidate>Keep going</button><button class="btn stop" value="ok">Go off duty</button></div>
+</form></dialog>
+
+<dialog id="dEdit"><form method="dialog" id="fEdit">
+  <h3 id="deTitle">Edit entry</h3>
+  <label for="eType">Kind of work</label><select id="eType"></select>
+  <label for="eCode">Pay code (work type)</label><select id="eCode"></select>
+  <label for="eRoute">Run</label><select id="eRoute"></select>
+  <label for="eDate">Date</label><input id="eDate" type="date">
+  <div class="grid2"><div><label for="eStart">Start</label><input id="eStart" type="time"></div><div><label for="eEnd">End</label><input id="eEnd" type="time"></div></div>
+  <div class="grid2"><div><label for="eOdo1">Start km</label><input id="eOdo1" inputmode="numeric"></div><div><label for="eOdo2">End km</label><input id="eOdo2" inputmode="numeric"></div></div>
+  <label for="eBus">Bus #</label><input id="eBus" inputmode="numeric">
+  <div id="eFuel" hidden><label for="eL">Litres</label><input id="eL" inputmode="decimal"></div>
+  <label for="eNote">Notes</label><textarea id="eNote" maxlength="300"></textarea>
+  <p class="small" id="eErr" style="color:var(--red);margin:6px 0 0"></p>
+  <div class="row" style="margin-top:16px"><button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn stop sm" id="eDel" value="del" formnovalidate style="flex:0 0 auto">Delete</button><button class="btn y" value="ok">Save</button></div>
+</form></dialog>
+
+<dialog id="dPost"><form method="dialog" id="fPost">
+  <h3>New post</h3>
+  <label for="pKind">Kind</label><select id="pKind"><option value="news">News</option><option value="training">Training</option></select>
+  <label for="pTitle">Title</label><input id="pTitle" autocomplete="off" required>
+  <label for="pBody">Message</label><textarea id="pBody" style="min-height:140px" required></textarea>
+  <div class="row" style="margin-top:16px"><button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn y" value="ok">Post</button></div>
+</form></dialog>
+
+<div class="drive" id="drive" role="dialog" aria-label="Drive mode">
+  <div class="top"><span id="dvTitle"></span><button class="btn dark sm" id="dvVoice" aria-pressed="true">🔊 Voice on</button><button class="btn dark sm" id="dvClose">Exit</button></div>
+  <div class="n" id="dvN"></div>
+  <div class="say" id="dvSay" aria-live="polite"></div>
+  <div class="next" id="dvNext"></div>
+  <div class="ctl"><button class="btn dark" id="dvBack">Back</button><button class="btn dark" id="dvRep">Repeat</button><button class="btn y" id="dvGo">Next ›</button></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="runs.js"></script>
+<script>
+{
+const ROUTES=PDRUNS.routes();
+const RUNINFO=PDRUNS.info();
+const rName=r=>r==="DEMO"?"Demo run":"Route "+r;
+const TYPES=[
+ {id:"am",name:"AM run",sub:"morning route",run:1},
+ {id:"pm",name:"PM run",sub:"afternoon route",run:1},
+ {id:"pre",name:"Pre-trip",sub:"inspection"},
+ {id:"fuel",name:"Fueling",sub:"logs litres and km"},
+ {id:"post",name:"Post-trip",sub:"sweep, wash, park"},
+ {id:"kms",name:"Mid-day / KM run",sub:"kindergarten, extra",run:1},
+ {id:"chr",name:"Charter",sub:"field trip, sports"},
+ {id:"trn",name:"Training",sub:"courses, ride along"},
+ {id:"mtg",name:"Meeting",sub:"safety, staff"},
+ {id:"shop",name:"Shop / bus swap",sub:"repairs, spare bus"},
+ {id:"code",name:"More pay codes",sub:"dry run, child check, wash…"},
+ {id:"oth",name:"Other",sub:"anything else"}];
+const CODES=[["10","Janitorial"],["18","Driver Meetings (First Aid, Orientation, School Meetings, etc.)"],["19","Safety Meetings"],["20","Trainer Regular/ Instructor"],["27","Dispatch"],["29","Office"],["30","Driver Training / New Driver Training"],["31","Charter Wait / Standby/ Waiting with down bus"],["57","Charter School Hrly"],["59","Charter Public (Non School) Hrly"],["64","School Run"],["67","WCB Modified Time / Duties"],["69","Additional Route Time (extra travel, traffic delays, route timing variances)"],["83","Northern Living Allowance"],["84","Shuttling / Empty Bus Movement"],["85","Shop - Seat Repair"],["86","Bus Wash (Exterior)"],["87","Shop - Parts"],["88","Bus Cleaning (Interior)"],["89","Shop Misc / Parts Pickup / Shop Support"],["96","Floater PT"],["120","Mentor / Driver Rep"],["121","Dry Run"],["122","Fueling"],["123","Yard Work"],["124","Weather Cold Start"],["125","Child Check"],["128","Jury Duty"],["129","Non-Revenue Recruiting"],["130","Bereavement"],["131","Paperwork"]];
+const CN=Object.fromEntries(CODES);
+const LOCS=["73001 PBL - Red Deer","73001 PBL - Rocky Mountain House","73005 PBL - Red Deer: Training"];
+const DEFCODE={am:"64",pm:"64",kms:"64",pre:"64",fuel:"122",post:"88",chr:"57",trn:"30",mtg:"18",shop:"89",oth:"131",code:""};
+const codeOf=e=>e.code||DEFCODE[e.type]||"";
+const codeTxt=c=>c?c+" - "+(CN[c]||""):"";
+const T=Object.fromEntries(TYPES.map(t=>[t.id,t]));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const hm=d=>pad(d.getHours())+":"+pad(d.getMinutes());
+const nice=d=>d.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
+const dayName=d=>d.toLocaleDateString([], {weekday:"long",month:"short",day:"numeric"});
+const hrs=ms=>(ms/36e5).toFixed(2);
+const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),2200)};
+const routeOpts=sel=>'<option value="">None</option>'+Object.keys(ROUTES).map(r=>`<option value="${r}"${r===sel?" selected":""}>${rName(r)}</option>`).join("")+'<option value="other"'+(sel==="other"?" selected":"")+'>Other run</option>';
+
+/* ---------- storage: db per person, local fallback ---------- */
+let entries=[],db=null,uid=null,colPath=null,isOwner=false;
+const LS="prairie.entries.v1";
+const lsLoad=()=>{try{return JSON.parse(localStorage.getItem(LS)||"[]")}catch(e){return[]}};
+const lsSave=()=>{try{localStorage.setItem(LS,JSON.stringify(entries))}catch(e){}};
+async function save(e){
+  const i=entries.findIndex(x=>x.id===e.id); if(i<0)entries.push(e); else entries[i]=e;
+  render();
+  if(db){try{await db.doc(colPath+"/"+e.id).set(e)}catch(err){toast("Couldn't save online, kept on this phone");lsSave()}} else lsSave();
+}
+async function remove(id){
+  entries=entries.filter(x=>x.id!==id); render();
+  if(db){try{await db.doc(colPath+"/"+id).delete()}catch(err){toast("Couldn't delete online")}} else lsSave();
+}
+entries=lsLoad();
+const CFG="prairie.cfg.v1";let cfg={route:"",bus:"",pre:20,loc:LOCS[0],base:4,sentOT:[]};
+try{Object.assign(cfg,JSON.parse(localStorage.getItem(CFG)||"{}"))}catch(e){}
+async function saveCfg(){try{localStorage.setItem(CFG,JSON.stringify(cfg))}catch(e){}if(db){try{await db.doc(colPath+"/settings").set({...cfg,id:"settings"})}catch(e){}}}
+const isEntry=x=>x&&x.id&&x.id!=="settings";
+$("storeNote").textContent="Saving on this phone only until your account connects.";
+
+/* ---------- clock ---------- */
+const active=()=>entries.find(e=>!e.end);
+const dur=e=>((e.end||Date.now())-e.start);
+function startOf(d){const x=new Date(d);x.setHours(0,0,0,0);return x}
+function weekStart(d){const x=startOf(d);const k=(x.getDay()+6)%7;x.setDate(x.getDate()-k);return x}
+let pending=null;
+function openStart(type,route){
+  pending={type,route:route||""};
+  const t=T[type];
+  $("dsTitle").textContent="Start: "+t.name;
+  $("dsRouteWrap").hidden=!t.run&&!route;
+  $("dsRoute").innerHTML=routeOpts(route||lastRoute());
+  const a=active(); const last=[...entries].sort((x,y)=>y.start-x.start)[0];
+  $("dsBus").value=(a&&a.bus)||(route&&RUNINFO[route]?.bus)||(last&&last.bus)||"";
+  $("dsOdo").value=a&&a.odo2?a.odo2:"";
+  $("dsNote").value="";
+  $("dsGo").textContent=a?"Switch to this":"Start";
+  $("dStart").showModal();
+}
+function lastRoute(){const l=[...entries].filter(e=>e.route).sort((x,y)=>y.start-x.start)[0];return l?l.route:""}
+$("fStart").addEventListener("submit",async ev=>{
+  ev.preventDefault();const btn=ev.submitter?.value;$("dStart").close();if(btn!=="ok"||!pending)return;
+  const now=Date.now();const a=active();
+  const odo=$("dsOdo").value.trim();
+  if(a){a.end=now;if(odo&&!a.odo2&&a.odo1)a.odo2=odo;await save(a)}
+  const e={id:"e"+now.toString(36)+Math.random().toString(36).slice(2,6),type:pending.type,route:$("dsRouteWrap").hidden?"":$("dsRoute").value,bus:$("dsBus").value.trim(),odo1:odo,odo2:"",note:$("dsNote").value.trim(),start:now,end:null,made:now};
+  await save(e);toast("Clocked in: "+T[e.type].name);
+  pending=null;if(T[e.type].run)offerGuide(e.route,e.type);
+});
+function openEnd(){const a=active();if(!a)return;$("deWhat").textContent=label(a)+" · started "+nice(new Date(a.start));
+  $("deFuel").hidden=a.type!=="fuel";$("deL").value=a.fuel?.l||"";$("deOdo").value="";$("deNote").value=a.note||"";$("dEnd").showModal()}
+$("fEnd").addEventListener("submit",async ev=>{
+  ev.preventDefault();const btn=ev.submitter?.value;$("dEnd").close();if(btn!=="ok")return;
+  const a=active();if(!a)return;a.end=Date.now();a.odo2=$("deOdo").value.trim();a.note=$("deNote").value.trim();
+  if(a.type==="fuel")a.fuel={...(a.fuel||{}),l:$("deL").value.trim()};await save(a);
+  toast("Clocked out · "+hrs(dur(a))+" h");
+});
+const label=e=>(e.type==="code"?(CN[e.code]||"Other").replace(/ \(.*\)$/,""):T[e.type]?.name)+(e.route?(e.route==="other"?" · other run":" · Route "+e.route):"");
+const km=e=>{const a=parseFloat(e.odo1),b=parseFloat(e.odo2);return a>=0&&b>a&&b-a<2000?b-a:0};
+
+/* school run base and overage */
+function dayRun(d0){const d1=d0+864e5;const l=entries.filter(e=>codeOf(e)==="64"&&e.start>=d0&&e.start<d1).sort((a,b)=>a.start-b.start);
+  const nPre=l.filter(e=>e.type==="pre").length;const base=(cfg.base||4)*36e5+nPre*(cfg.preAuto??15)*6e4;let tot=0,cross=null;for(const e of l){const d=dur(e);if(cross===null&&tot+d>base)cross=e.start+(base-tot);tot+=d}
+  return {list:l,tot,base,over:Math.max(0,tot-base),cross,end:l.length?(l[l.length-1].end||Date.now()):null}}
+function renderBase(){const r=dayRun(startOf(new Date()).getTime());const b=r.base||1;
+  $("baseNum").textContent=hrs(r.tot)+" / "+hrs(r.base)+" h";
+  $("baseBar").style.width=(Math.min(r.tot,r.base)/Math.max(r.tot,b)*100)+"%";$("otBar").style.width=(r.over/Math.max(r.tot,b)*100)+"%";
+  $("baseTxt").textContent=r.over>0?("Over the base by "+hrs(r.over)+" h. That's logged for you automatically as 69 Additional Route Time."):("Your runs are paid "+hrs((cfg.base||4)*36e5)+" h automatically, plus "+(cfg.preAuto??15)+" min for each pre-trip. Anything past that gets logged as extra time for you.")}
+/* forgot to switch */
+const LIMIT={am:180,pm:180,kms:120,fuel:45,post:60,mtg:120};
+const limitOf=e=>(LIMIT[e.type]||240)*6e4;
+let nagKey="";
+function forgot(a){return a&&a.type!=="pre"&&Date.now()-a.start>limitOf(a)&&Date.now()>(a.snooze||0)}
+/* three statuses: off, on duty, driving */
+const DRV_CODES=["121","84","57","59"];
+const statusOf=e=>!e?"off":(["am","pm","kms","chr"].includes(e.type)||(e.type==="code"&&DRV_CODES.includes(e.code)))?"dr":"on";
+const ON_OPTS=[["t:pre","Pre-trip inspection"],["t:fuel","Fueling"],["t:post","Post-trip / sweep (88)"],["c:86","Bus wash, exterior (86)"],["t:mtg","Driver meeting (18)"],["c:19","Safety meeting (19)"],["t:trn","Training (30)"],["c:125","Child check (125)"],["c:124","Weather cold start (124)"],["c:31","Charter wait / standby / down bus (31)"],["c:123","Yard work (123)"],["c:131","Paperwork (131)"],["t:shop","Shop / parts (89)"],["more","── Other pay codes ──"]];
+const DR_OPTS=[["t:am","School run, AM"],["t:pm","School run, PM"],["t:kms","Mid-day / KM run"],["t:chr","Charter, school (57)"],["c:59","Charter, public (59)"],["c:121","Dry run (121)"],["c:84","Shuttling / empty bus (84)"]];
+let sx=null;
+function didPreToday(){const t0=startOf(new Date()).getTime();return entries.some(e=>e.type==="pre"&&e.start>=t0)}
+function openStatus(kind,preset){
+  const a=active();sx={kind,preset:preset||{}};
+  const opts=kind==="dr"?DR_OPTS:ON_OPTS.concat(CODES.filter(([c])=>c!=="64"&&!ON_OPTS.some(([v])=>v==="c:"+c)&&!["88","18","30","122","89"].includes(c)).map(([c,n])=>["c:"+c,c+" - "+n]));
+  $("sxTitle").textContent=kind==="dr"?"Driving":"On duty";
+  let def=preset?.what;
+  if(!def){if(kind==="dr")def=amNow()?"t:am":"t:pm";else def=!a&&!didPreToday()?"t:pre":"t:fuel"}
+  $("sxWhat").innerHTML=opts.map(([v,n])=>`<option value="${v}"${v===def?" selected":""}>${esc(n)}</option>`).join("");
+  $("sxWhat").querySelector('option[value="more"]')?.setAttribute("disabled","");
+  $("sxRun").innerHTML=routeOpts(preset?.route??cfg.route);
+  const last=[...entries].sort((x,y)=>y.start-x.start)[0];
+  $("sxBus").value=(a&&a.bus)||(last&&startOf(new Date(last.start)).getTime()===startOf(new Date()).getTime()&&last.bus)||cfg.bus||"";
+  $("sxKm").value="";$("sxL").value="";$("sxNote").value="";$("sxErr").textContent="";$("sxPre").checked=false;
+  const fromPre=a&&a.type==="pre";
+  $("sxPreNote").hidden=!(kind==="dr"&&fromPre);$("sxPreNote").textContent="Pre-trip done? Enter your starting km and you're on your way.";
+  $("sxGo").textContent=kind==="dr"?"Start driving":(a?"Switch":"Go on duty");
+  sxFields();$("dStat").showModal();
+}
+function sxFields(){const v=$("sxWhat").value,dr=sx.kind==="dr",a=active();
+  const school=["t:am","t:pm","t:kms"].includes(v);
+  $("sxRunW").hidden=!school;$("sxLW").hidden=v!=="t:fuel";
+  $("sxKmW").hidden=!(dr||v==="t:pre"||v==="t:fuel");
+  $("sxKmL").textContent=v==="t:fuel"?"Odometer (km)":"Starting km";
+  $("sxPreW").hidden=!(dr&&school&&!didPreToday()&&!(a&&a.type==="pre"));}
+$("sxWhat").addEventListener("change",sxFields);
+$("fStat").addEventListener("submit",async ev=>{ev.preventDefault();const btn=ev.submitter?.value;if(btn!=="ok"){$("dStat").close();return}
+  const v=$("sxWhat").value;if(v==="more")return;const dr=sx.kind==="dr";const km1=$("sxKm").value.trim();
+  if(dr&&!km1){$("sxErr").textContent="Enter your starting km.";$("sxKm").focus();return}
+  if(!$("sxPreW").hidden&&!$("sxPre").checked){$("sxErr").textContent="No pre-trip logged today. Tick the box if you did it, or go On duty first to log it.";return}
+  $("dStat").close();
+  const now=Date.now();const a=active();const bus=$("sxBus").value.trim();
+  if(a){a.end=now;if(km1&&a.odo1&&!a.odo2)a.odo2=km1;if(a.type==="pre"&&km1){a.odo1=a.odo1||km1;a.odo2=km1}await save(a)}
+  if(!$("sxPreW").hidden&&$("sxPre").checked){const ps=now-(cfg.pre||15)*6e4;await save({id:newId(),type:"pre",route:"",bus,odo1:km1,odo2:km1,note:"Logged at start of driving",start:ps,end:now,made:now})}
+  const [k,val]=v.split(":");const e={id:newId(),type:k==="t"?val:"code",code:k==="c"?val:undefined,route:$("sxRunW").hidden?"":$("sxRun").value,bus,odo1:km1,odo2:"",note:$("sxNote").value.trim(),start:now,end:null,made:now};
+  if(e.code===undefined)delete e.code;
+  if(e.type==="fuel")e.fuel={l:$("sxL").value.trim()};
+  await save(e);nagged=false;toast((dr?"Driving: ":"On duty: ")+label(e));
+  if(dr)offerGuide(e.route,e.type);
+});
+function renderClock(){
+  const a=active();
+  const stt=statusOf(a);
+  $("clockCard").classList.remove("status-off","status-on","status-dr");$("clockCard").classList.add("status-"+stt);
+  $("stateTxt").textContent={off:"Off duty",on:"On duty",dr:"Driving"}[stt];
+  $("what").textContent=a?label(a):"Tap On duty or Driving to start";
+  $("since").textContent=a?("Since "+nice(new Date(a.start))+(a.bus?" · Bus "+a.bus:"")):"";
+  const grid='<div class="types">'+TYPES.map(t=>`<button class="type" data-t="${t.id}">${t.name}<small>${t.sub}</small></button>`).join("")+'</div>';
+  const reg=cfg.route?("Route "+cfg.route+" · "+(amNow()?"AM":"PM")+" run"+(cfg.bus?" · Bus "+cfg.bus:"")):"Pick your run when you sign on";
+  let h="";
+  const s3=`<div class="status3"><button class="st off" id="sOff" aria-pressed="${stt==="off"}">Off duty<small>${stt==="off"?"now":"go home"}</small></button><button class="st on" id="sOn" aria-pressed="${stt==="on"}">On duty<small>${stt==="on"?"now":"pre-trip, fuel…"}</small></button><button class="st dr" id="sDr" aria-pressed="${stt==="dr"}">Driving<small>${stt==="dr"?"now":esc(cfg.route?"Route "+cfg.route:"pick run")}</small></button></div>`;
+  if(!a){h=s3+`<button class="linkbtn" id="bSet">${cfg.route?"Regular run: Route "+esc(cfg.route)+(cfg.bus?", bus "+esc(cfg.bus):"")+" · change":"Set my regular run"}</button>`}
+  else{h+=s3;
+    if(a.type==="pre"){const late=Date.now()-a.start>(cfg.pre||20)*6e4;h+=`<div class="prompt${late?" nag":""}"><b>Pre-trip done?</b>Tap Driving and enter your km to start your run.<button class="btn dark" id="bPre">Yes, start driving</button></div>`}
+    if(forgot(a)){const m=Math.round((Date.now()-a.start)/6e4);h+=`<div class="prompt nag"><b>Still on ${esc(label(a))}?</b>It's been ${Math.floor(m/60)} h ${m%60} min. Did you forget to switch?<div class="row"><button class="btn dark" id="bSnooze">Yes, still going</button></div></div>`}
+    if(a.route&&ROUTES[a.route])h+=`<div class="row" style="margin-top:14px"><button class="btn y" id="bGuide">▶ Turn by turn</button></div>`;
+    h+=`<button class="linkbtn" id="bChange">Change what I'm doing</button>`}
+  $("clockBtns").innerHTML=h;
+  tick();
+}
+function tick(){const a=active();const ms=a?dur(a):0;const s=Math.floor(ms/1e3);$("timer").textContent=Math.floor(s/3600)+":"+pad(Math.floor(s/60)%60)+":"+pad(s%60);
+  const t0=startOf(new Date()).getTime(),w0=weekStart(new Date()).getTime();
+  let td=0,wk=0,k=0;for(const e of entries){if(e.start>=t0)td+=dur(e);if(e.start>=w0){wk+=dur(e);k+=km(e)}}
+  $("sToday").textContent=hrs(td);$("sWeek").textContent=hrs(wk);$("sKm").textContent=Math.round(k);}
+setInterval(tick,1000);setInterval(()=>{try{renderBase()}catch(e){}},30000);
+$("clockBtns").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;
+  if(b.id==="bOut"||b.id==="sOff"){if(active())openEnd();return}
+  if(b.id==="sOn")return openStatus("on");if(b.id==="sDr")return openStatus("dr");
+  if(b.id==="bChange"){const a=active();return openStatus(statusOf(a)==="dr"?"dr":"on",{what:a.type==="code"?"c:"+a.code:"t:"+a.type,route:a.route})}if(b.id==="bSnooze"){const a=active();save({...a,snooze:Date.now()+30*6e4});toast("OK, I'll check again in 30 min");return}if(b.id==="bSign")return openSign();if(b.id==="bSet")return openSet();if(b.id==="bPre")return openStatus("dr");
+  if(b.id==="bGuide"){const a=active();return guide(a.route,a.type)}
+  if(b.dataset.t==="fuel")return openFuel();if(b.dataset.t==="code")return openCode();if(b.dataset.t)openStart(b.dataset.t)});
+const amNow=()=>new Date().getHours()<11;
+const planLabel=p=>(T[p.type]?.name||"run")+(p.route?(p.route==="other"?" on another run":" on Route "+p.route):"");
+const newId=()=>"e"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+/* sign on -> pre-trip -> run */
+function openSign(){$("sgRoute").innerHTML=routeOpts(cfg.route);$("sgSec").value=amNow()?"am":"pm";$("sgBus").value=cfg.bus||"";$("dSign").showModal()}
+$("fSign").addEventListener("submit",async ev=>{ev.preventDefault();const btn=ev.submitter?.value;$("dSign").close();if(btn!=="ok")return;
+  const now=Date.now();await save({id:newId(),type:"pre",route:"",bus:$("sgBus").value.trim(),odo1:"",odo2:"",note:"",start:now,end:null,made:now,plan:{type:$("sgSec").value,route:$("sgRoute").value}});
+  nagged=false;toast("Signed on · pre-trip started")});
+function openPre(){const a=active();$("prWhat").textContent=(a.bus?"Bus "+a.bus+" · ":"")+"pre-trip started "+nice(new Date(a.start));$("prOdo").value="";$("prNote").value="";$("dPre").showModal()}
+$("fPre").addEventListener("submit",async ev=>{ev.preventDefault();const btn=ev.submitter?.value;
+  if(btn!=="ok"){$("dPre").close();return}
+  const km1=$("prOdo").value.trim();if(!km1){$("prOdo").focus();return}
+  $("dPre").close();const a=active();if(!a)return;const now=Date.now();
+  a.end=now;a.odo1=km1;a.odo2=km1;a.note=$("prNote").value.trim();await save(a);
+  const p=a.plan||{type:amNow()?"am":"pm",route:cfg.route};
+  await save({id:newId(),type:p.type,route:p.route,bus:a.bus,odo1:km1,odo2:"",note:"",start:now,end:null,made:now});
+  toast("Pre-trip logged · "+T[p.type].name+" started");offerGuide(p.route,p.type)});
+/* guided prompt */
+let gPend=null;
+function offerGuide(route,type){if(!route||!ROUTES[route]||route===cfg.route)return;gPend={route,type};
+  $("gTitle").textContent="Want to be guided?";$("gTxt").textContent=rName(route)+" isn't your regular run. Want the turn by turn read out to you as you go?";$("dGuide").showModal()}
+$("fGuide").addEventListener("submit",ev=>{ev.preventDefault();const btn=ev.submitter?.value;$("dGuide").close();if(btn==="ok"&&gPend)guide(gPend.route,gPend.type);gPend=null});
+function guide(route,type){run=route;sec=(type==="pm"&&ROUTES[route][1])?1:0;go("runs");showRun(route,sec);$("startDrive").click()}
+/* fuel */
+function openFuel(){const a=active();const last=[...entries].sort((x,y)=>y.start-x.start)[0];
+  $("fuBus").value=(a&&a.bus)||(last&&last.bus)||cfg.bus||"";["fuOdo","fuL"].forEach(i=>$(i).value="");
+  $("fuGo").textContent=a?"Switch to fueling":"Start fueling";$("dFuel").showModal()}
+$("fFuel").addEventListener("submit",async ev=>{ev.preventDefault();const btn=ev.submitter?.value;$("dFuel").close();if(btn!=="ok")return;
+  const now=Date.now();const a=active();if(a){a.end=now;await save(a)}
+  const odo=$("fuOdo").value.trim();
+  await save({id:newId(),type:"fuel",route:"",bus:$("fuBus").value.trim(),odo1:odo,odo2:"",note:"",start:now,end:null,made:now,
+    fuel:{l:$("fuL").value.trim()}});
+  toast("Fueling started")});
+/* any pay code */
+const codeOpts=sel=>CODES.map(([c,n])=>`<option value="${c}"${c===sel?" selected":""}>${c} - ${n}</option>`).join("");
+function openCode(){const a=active();const last=[...entries].sort((x,y)=>y.start-x.start)[0];$("cdSel").innerHTML=codeOpts("121");
+  $("cdBus").value=(a&&a.bus)||(last&&last.bus)||cfg.bus||"";$("cdNote").value="";$("cdGo").textContent=a?"Switch to this":"Start";$("dCode").showModal()}
+$("fCode").addEventListener("submit",async ev=>{ev.preventDefault();const btn=ev.submitter?.value;$("dCode").close();if(btn!=="ok")return;
+  const now=Date.now();const a=active();if(a){a.end=now;await save(a)}
+  const c=$("cdSel").value;await save({id:newId(),type:"code",code:c,route:"",bus:$("cdBus").value.trim(),odo1:"",odo2:"",note:$("cdNote").value.trim(),start:now,end:null,made:now});
+  toast("Clocked in: "+codeTxt(c).slice(0,40))});
+/* settings */
+function openSet(){$("stRoute").innerHTML=routeOpts(cfg.route);$("stLoc").innerHTML=LOCS.map(l=>`<option${l===cfg.loc?" selected":""}>${l}</option>`).join("");$("stBus").value=cfg.bus||"";$("stPre").value=cfg.pre||20;$("stBase").value=cfg.base||4;$("stPreAuto").value=cfg.preAuto??15;$("dSet").showModal()}
+$("fSet").addEventListener("submit",async ev=>{ev.preventDefault();const btn=ev.submitter?.value;$("dSet").close();if(btn!=="ok")return;
+  cfg={...cfg,preAuto:Math.max(0,Math.min(60,+$("stPreAuto").value||0)),base:Math.max(0,+$("stBase").value||4),loc:$("stLoc").value,route:$("stRoute").value,bus:$("stBus").value.trim(),pre:Math.max(5,Math.min(60,+$("stPre").value||20))};await saveCfg();render();toast("Saved")});
+/* pre-trip reminder */
+let nagged=false;
+setInterval(()=>{const a=active();if(forgot(a)){const k=a.id+":"+(a.snooze||0);if(k!==nagKey){nagKey=k;renderClock();try{navigator.vibrate?.([300,150,300])}catch(e){}try{if(window.Notification&&Notification.permission==="granted")new Notification("Prairie Driver",{body:"Still on "+label(a)+"? Did you forget to switch?"})}catch(e){}if(voice)speak("Still on "+label(a)+"? Did you forget to switch?")}}},15000);
+setInterval(()=>{const a=active();if(!a||a.type!=="pre"||nagged)return;if(Date.now()-a.start>(cfg.pre||20)*6e4){nagged=true;renderClock();
+  try{navigator.vibrate?.([300,150,300])}catch(e){}try{if(window.Notification&&Notification.permission==="granted")new Notification("Prairie Driver",{body:"Did you do your pre-trip? Enter your km."})}catch(e){}
+  if(voice)speak("Did you do your pre-trip? Enter your kilometers.")}},15000);
+
+function entryRow(e){
+  const s=new Date(e.start),en=e.end?new Date(e.end):null;const k=km(e);
+  return `<li><button class="entry" data-id="${esc(e.id)}"><span class="bar" style="${e.end?"":"background:var(--go)"}"></span><span><span class="t">${esc(label(e))}</span>${codeOf(e)?` <span class="stop-tag" style="font-size:12px">${esc(codeOf(e))}</span>`:""}${e.sent?' <span class="small" style="color:var(--go);font-weight:700">✓ entered</span>':""}<br><span class="s">${nice(s)} – ${en?nice(en):"now"}${e.bus?" · Bus "+esc(e.bus):""}${k?" · "+Math.round(k)+" km":""}${e.fuel?.l?" · "+esc(e.fuel.l)+" L":""}${e.note?" · "+esc(e.note):""}</span></span><span class="h">${hrs(dur(e))}</span></button></li>`;
+}
+function renderToday(){
+  const t0=startOf(new Date()).getTime();
+  const list=entries.filter(e=>e.start>=t0).sort((a,b)=>a.start-b.start);
+  $("todayList").innerHTML=list.length?list.map(entryRow).join(""):'<li class="muted" style="padding:10px 0">Nothing logged yet today.</li>';
+}
+
+/* ---------- edit ---------- */
+let editing=null;
+function openEdit(id){
+  const e=id?entries.find(x=>x.id===id):null;
+  editing=e?{...e}:{id:"e"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),type:"am",route:"",bus:"",odo1:"",odo2:"",note:"",made:Date.now()};
+  $("deTitle").textContent=e?"Edit entry":"Add missed time";
+  $("eType").innerHTML=TYPES.map(t=>`<option value="${t.id}"${t.id===editing.type?" selected":""}>${t.name}</option>`).join("");
+  $("eRoute").innerHTML=routeOpts(editing.route);$("eCode").innerHTML=codeOpts(codeOf(editing));
+  const s=e?new Date(e.start):new Date(Date.now()-36e5),en=e&&e.end?new Date(e.end):(e?null:new Date());
+  $("eDate").value=ymd(s);$("eStart").value=hm(s);$("eEnd").value=en?hm(en):"";
+  $("eOdo1").value=editing.odo1||"";$("eOdo2").value=editing.odo2||"";$("eBus").value=editing.bus||"";$("eNote").value=editing.note||"";
+  const f=editing.fuel||{};$("eL").value=f.l||"";
+  $("eFuel").hidden=editing.type!=="fuel";
+  $("eDel").hidden=!e;$("eErr").textContent="";$("dEdit").showModal();
+}
+$("fEdit").addEventListener("submit",async ev=>{
+  ev.preventDefault();const btn=ev.submitter?.value;
+  if(btn==="cancel"){$("dEdit").close();return}
+  if(btn==="del"){ if($("eDel").dataset.sure!=="1"){$("eDel").dataset.sure="1";$("eDel").textContent="Tap again to delete";return}
+    $("eDel").dataset.sure="";$("eDel").textContent="Delete";$("dEdit").close();await remove(editing.id);toast("Entry deleted");return}
+  const [y,m,d]=$("eDate").value.split("-").map(Number);
+  if(!y||!$("eStart").value){$("eErr").textContent="Pick a date and a start time.";return}
+  const mk=t=>{const[h,mi]=t.split(":").map(Number);return new Date(y,m-1,d,h,mi).getTime()};
+  const st=mk($("eStart").value);let en=$("eEnd").value?mk($("eEnd").value):null;
+  if(en!==null&&en<=st)en+=864e5;
+  const other=active();
+  if(en===null&&other&&other.id!==editing.id){$("eErr").textContent="Another entry is still running. Add an end time.";return}
+  Object.assign(editing,{code:$("eCode").value,type:$("eType").value,route:$("eRoute").value,start:st,end:en,odo1:$("eOdo1").value.trim(),odo2:$("eOdo2").value.trim(),bus:$("eBus").value.trim(),note:$("eNote").value.trim(),edited:Date.now()});
+  if(editing.type==="fuel")editing.fuel={...(editing.fuel||{}),l:$("eL").value.trim()};
+  $("dEdit").close();await save(editing);toast("Saved");
+});
+$("eType").addEventListener("change",()=>{$("eFuel").hidden=$("eType").value!=="fuel";const d=DEFCODE[$("eType").value];if(d)$("eCode").value=d});
+$("addManual").addEventListener("click",()=>openEdit(null));
+document.addEventListener("click",ev=>{const b=ev.target.closest(".entry[data-id]");if(b)openEdit(b.dataset.id)});
+
+/* ---------- timesheet ---------- */
+let pOff=0,pLen=1;
+function period(){const s=weekStart(new Date());s.setDate(s.getDate()+pOff*7*pLen-(pLen-1)*7);const e=new Date(s);e.setDate(e.getDate()+7*pLen);return[s,e]}
+function inPeriod(){const[s,e]=period();return entries.filter(x=>x.start>=s.getTime()&&x.start<e.getTime()).sort((a,b)=>a.start-b.start)}
+function renderSheet(){
+  const[s,e]=period();const last=new Date(e);last.setDate(last.getDate()-1);
+  $("pLbl").textContent=s.toLocaleDateString([], {month:"short",day:"numeric"})+" – "+last.toLocaleDateString([], {month:"short",day:"numeric",year:"numeric"});
+  const list=inPeriod();let tot=0,k=0;const days={},by={};
+  for(const x of list){tot+=dur(x);k+=km(x);const d=ymd(new Date(x.start));(days[d]=days[d]||[]).push(x);const c=codeOf(x)||"?";by[c]=(by[c]||0)+dur(x)}
+  $("pHrs").textContent=hrs(tot);$("pDays").textContent=Object.keys(days).length;$("pKm").textContent=Math.round(k);
+  const mx=Math.max(1,...Object.values(by));
+  $("byType").innerHTML=Object.keys(by).length?Object.keys(by).sort((a,b)=>by[b]-by[a]).map(c=>`<div><span>${esc(c+" "+(CN[c]||"").replace(/ \(.*\)$/,""))}</span><i style="width:${(by[c]/mx*100).toFixed(1)}%"></i><em>${hrs(by[c])}</em></div>`).join(""):'<p class="muted small">No time logged in this period.</p>';
+  renderPortal(list);
+  $("sheetDays").innerHTML=Object.keys(days).sort().map(d=>{const l=days[d];const sum=l.reduce((a,x)=>a+dur(x),0);return `<div class="day">${dayName(new Date(l[0].start))}<span>${hrs(sum)} h</span></div><ul class="list">${l.map(entryRow).join("")}</ul>`}).join("")||'<p class="muted small">Nothing here yet. Clock in from the Clock tab, or add missed time.</p>';
+}
+const comment=x=>[x.route&&x.route!=="other"?"Route "+x.route:"",x.type==="pre"?"Pre-trip":"",x.fuel?.l?x.fuel.l+" L":"",km(x)?Math.round(km(x))+" km":"",x.note].filter(Boolean).join(", ").slice(0,300);
+function portalTxt(x){const en=x.end?new Date(x.end):null;return ["Location: "+cfg.loc,"Work Type: "+codeTxt(codeOf(x)),"Unit: "+(x.bus||""),"Date: "+new Date(x.start).toLocaleDateString(),"Start Time: "+nice(new Date(x.start)),"End Time: "+(en?nice(en):""),"Hours: "+hrs(dur(x)),"Comments: "+comment(x)].join("\n")}
+function portalRows(list){const rows=[];const days=[...new Set(list.map(x=>startOf(new Date(x.start)).getTime()))].sort();
+  for(const d0 of days){const r=dayRun(d0);
+    if(r.over>0&&r.list.every(e=>e.end)){const key="ot-"+ymd(new Date(d0));const routes=[...new Set(r.list.map(e=>e.route).filter(x=>x&&x!=="other"))];
+      rows.push({id:key,ot:true,code:"69",bus:r.list[r.list.length-1].bus,start:r.cross,end:r.end,hours:r.over,sent:(cfg.sentOT||[]).includes(key),
+        cmt:("School run incl. pre-trip "+hrs(r.tot)+" h, over the "+hrs(r.base)+" h auto paid"+(routes.length?" (Route "+routes.join(", ")+")":"")).slice(0,300)})}
+    for(const x of list)if(x.end&&codeOf(x)!=="64"&&startOf(new Date(x.start)).getTime()===d0)rows.push({id:x.id,code:codeOf(x),bus:x.bus,start:x.start,end:x.end,hours:dur(x),sent:!!x.sent,cmt:comment(x)})}
+  return rows}
+const rowTxt=x=>["Location: "+cfg.loc,"Work Type: "+codeTxt(x.code),"Unit: "+(x.bus||""),"Date: "+new Date(x.start).toLocaleDateString(),"Start Time: "+nice(new Date(x.start)),"End Time: "+nice(new Date(x.end)),"Hours: "+hrs(x.hours),"Comments: "+x.cmt].join("\n");
+let pRows=[];
+function renderPortal(list){pRows=portalRows(list);let cur="";$("portal").innerHTML=pRows.map(x=>{const d=dayName(new Date(x.start));const head=d!==cur?((cur=d),`<div class="day">${d}<button class="btn ghost sm" data-copyday="${ymd(new Date(x.start))}" style="flex:0 0 auto">Copy whole day</button></div>`):"";return head+`<div class="pe${x.sent?" done":""}"><dl><dt>Work Type</dt><dd>${esc(codeTxt(x.code))}${x.ot?' <span class="pill">auto</span>':""}</dd><dt>Unit</dt><dd>${esc(x.bus)||"—"}</dd><dt>Start / End</dt><dd>${nice(new Date(x.start))} – ${nice(new Date(x.end))}</dd><dt>Hours</dt><dd>${hrs(x.hours)}</dd><dt>Comments</dt><dd>${esc(x.cmt)||"—"}</dd></dl><div class="row"><button class="btn ghost sm" data-copy="${esc(x.id)}">Copy</button><button class="btn ${x.sent?"ghost":"y"} sm" data-sent="${esc(x.id)}">${x.sent?"✓ Entered (undo)":"Mark entered"}</button></div></div>`}).join("")||'<p class="muted small">Nothing to put in yet. School run time inside your base is paid automatically, so only extra time and other work show here.</p>';
+  if(pRows.length)$("portal").insertAdjacentHTML("afterbegin",`<p class="small" style="margin:0 0 6px"><b>Location:</b> ${esc(cfg.loc)}</p>`)}
+function renderPortalOld(list){$("portal").innerHTML=list.filter(x=>x.end).map(x=>`<div class="pe${x.sent?" done":""}"><dl><dt>Location</dt><dd>${esc(cfg.loc)}</dd><dt>Work Type</dt><dd>${esc(codeTxt(codeOf(x)))}</dd><dt>Unit</dt><dd>${esc(x.bus)||"—"}</dd><dt>Date</dt><dd>${dayName(new Date(x.start))}</dd><dt>Start / End</dt><dd>${nice(new Date(x.start))} – ${nice(new Date(x.end))}</dd><dt>Hours</dt><dd>${hrs(dur(x))}</dd><dt>Comments</dt><dd>${esc(comment(x))||"—"}</dd></dl><div class="row"><button class="btn ghost sm" data-copy="${esc(x.id)}">Copy</button><button class="btn ${x.sent?"ghost":"y"} sm" data-sent="${esc(x.id)}">${x.sent?"✓ Entered (undo)":"Mark entered"}</button></div></div>`).join("")||'<p class="muted small">Finished entries show up here.</p>'}
+$("portal").addEventListener("click",async ev=>{const c=ev.target.closest("[data-copy]"),m=ev.target.closest("[data-sent]");
+  const cd=ev.target.closest("[data-copyday]");
+  if(cd){const t=pRows.filter(x=>ymd(new Date(x.start))===cd.dataset.copyday).map(rowTxt).join("\n\n");try{await navigator.clipboard.writeText(t);toast("Day copied")}catch(e){toast("Couldn't copy on this device")}}
+  if(c){const x=pRows.find(e=>e.id===c.dataset.copy);try{await navigator.clipboard.writeText(rowTxt(x));toast("Copied")}catch(e){toast("Couldn't copy on this device")}}
+  if(m){const id=m.dataset.sent;if(id.startsWith("ot-")){const l=new Set(cfg.sentOT||[]);l.has(id)?l.delete(id):l.add(id);cfg.sentOT=[...l];await saveCfg();renderSheet()}
+    else{const x=entries.find(e=>e.id===id);if(x){await save({...x,sent:!x.sent})}}}});
+$("prevP").onclick=()=>{pOff--;renderSheet()};$("nextP").onclick=()=>{pOff++;renderSheet()};
+$("len1").onclick=()=>{pLen=1;$("len1").setAttribute("aria-pressed","true");$("len2").setAttribute("aria-pressed","false");renderSheet()};
+$("len2").onclick=()=>{pLen=2;$("len2").setAttribute("aria-pressed","true");$("len1").setAttribute("aria-pressed","false");renderSheet()};
+function sheetText(){
+  const[s,e]=period();const list=inPeriod();let out="Location: "+cfg.loc+"\nTimesheet "+ymd(s)+" to "+ymd(new Date(e-864e5))+"\n";let tot=0,cur="";
+  for(const x of list){const d=dayName(new Date(x.start));if(d!==cur){out+="\n"+d+"\n";cur=d}tot+=dur(x);
+    out+=`  ${nice(new Date(x.start))} - ${x.end?nice(new Date(x.end)):"now"}  ${codeTxt(codeOf(x))} (${label(x)})${x.bus?", unit "+x.bus:""}  ${hrs(dur(x))} h${km(x)?", "+Math.round(km(x))+" km":""}${x.fuel?.l?", "+x.fuel.l+" L fuel":""}${x.note?"  ("+x.note+")":""}\n`}
+  return out+"\nTotal: "+hrs(tot)+" h";
+}
+function sheetCSV(){const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  return ["Location,Work type,Unit,Date,Start,End,Hours,Comments,App work,Run,Bus,Start km,End km,Km,Fuel litres"].concat(inPeriod().map(x=>[cfg.loc,codeTxt(codeOf(x)),x.bus,ymd(new Date(x.start)),hm(new Date(x.start)),x.end?hm(new Date(x.end)):"",hrs(dur(x)),comment(x),label(x),x.route,x.bus,x.odo1,x.odo2,km(x)?Math.round(km(x)):"",x.fuel?.l].map(q).join(","))).join("\n")}
+$("copySheet").onclick=async()=>{try{await navigator.clipboard.writeText(sheetText());toast("Timesheet copied")}catch(e){toast("Couldn't copy on this device")}};
+let dl=null;
+$("dlSheet").onclick=async()=>{if(!dl)return;try{await dl.save({filename:"Timesheet_"+ymd(period()[0])+".csv",data:sheetCSV()})}catch(e){toast("Download cancelled")}};
+
+/* ---------- runs ---------- */
+let run=null,sec=0;
+$("runList").innerHTML=Object.keys(ROUTES).map(r=>`<button class="run" data-r="${r}"><b>${r}</b><span>${RUNINFO[r]?.area||""}${RUNINFO[r]?.bus?"<br>Bus "+RUNINFO[r].bus:""}</span></button>`).join("");
+$("runList").addEventListener("click",ev=>{const b=ev.target.closest("[data-r]");if(b)showRun(b.dataset.r)});
+function showRun(r,s){setTimeout(()=>{$("simDrive").hidden=!PDRUNS.canNav(run,sec)},0);run=r;sec=0;const h=new Date().getHours();if(h>=11&&ROUTES[r][1])sec=1;if(s!==undefined)sec=s;$("runPick").hidden=true;$("runShow").hidden=false;$("runTitle").textContent=rName(r);$("runSrc").textContent=RUNINFO[r]?.src||"";drawRun();scrollTo(0,0)}
+function drawRun(){
+  $("secSeg").innerHTML=ROUTES[run].map((s,i)=>`<button data-i="${i}" aria-pressed="${i===sec}">${s.name}</button>`).join("");
+  $("stepList").innerHTML=ROUTES[run][sec].steps.map(s=>s.note?`<li class="note">Note: ${esc(s.note)}</li>`:`<li class="st"><span>${tag(s.t)}</span></li>`).join("");
+}
+const tag=t=>esc(t).replace(/\((pick up [^)]*|drop off|stop #?\d*)\)/g,'<span class="stop-tag">$1</span>');
+$("secSeg").addEventListener("click",ev=>{const b=ev.target.closest("[data-i]");if(b){sec=+b.dataset.i;drawRun()}});
+$("backRuns").onclick=()=>{$("runPick").hidden=false;$("runShow").hidden=true};
+$("clockRun").onclick=()=>{go("clock");openStatus("dr",{what:ROUTES[run][sec].name==="Afternoon"?"t:pm":"t:am",route:run})};
+
+/* ---------- drive mode ---------- */
+let dv=[],di=0,voice=true,tts=null,lock=null;
+const spoken=t=>t.replace(/\(([^)]*)\)/g,", $1,").replace(/\bRge Rd\b/g,"Range Road").replace(/\bTwp Rd\b/g,"Township Road").replace(/\bRd\b/g,"Road").replace(/\bSt\b/g,"Street").replace(/\bAve\b/g,"Avenue").replace(/\bHwy\b/g,"Highway").replace(/\bCl\b/g,"Close").replace(/\s+,/g,",").replace(/,\s*,/g,",");
+function speak(t){if(!voice)return;const s=spoken(t);
+  if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.rate=.95;speechSynthesis.speak(u);return}catch(e){}}
+  if(tts)tts.speak(s).catch(()=>{});}
+function dShow(){const s=dv[di];const isN=!!s.note;$("dvN").textContent=isN?"Note":"Step "+(dv.slice(0,di+1).filter(x=>!x.note).length)+" of "+dv.filter(x=>!x.note).length;
+  $("dvSay").innerHTML=tag(s.note||s.t);const nx=dv[di+1];$("dvNext").textContent=nx?"Then: "+(nx.note?"Note: "+nx.note:nx.t):"Last step";speak(s.note?"Note. "+s.note:s.t)}
+function navRun(simulate){const s=PDRUNS.section(run,sec);NAV.start({title:rName(run)+" "+s.name.toLowerCase(),legs:s.legs,stops:s.stops,ref:s.ref,simulate})}
+$("simDrive").onclick=()=>navRun(true);
+$("startDrive").onclick=async()=>{if(window.NAV&&PDRUNS.canNav(run,sec))return navRun(false);dv=ROUTES[run][sec].steps;di=0;$("dvTitle").textContent=rName(run)+" · "+ROUTES[run][sec].name;$("drive").classList.add("on");
+  try{lock=await navigator.wakeLock?.request("screen")}catch(e){}dShow()};
+$("dvGo").onclick=()=>{if(di<dv.length-1){di++;dShow()}else{speak("That's the end of the run.");toast("End of the run")}};
+$("dvBack").onclick=()=>{if(di>0){di--;dShow()}};
+$("dvRep").onclick=()=>{const s=dv[di];speak(s.note||s.t)};
+$("dvVoice").onclick=()=>{voice=!voice;$("dvVoice").setAttribute("aria-pressed",voice);$("dvVoice").textContent=voice?"🔊 Voice on":"🔇 Voice off";if(!voice){try{speechSynthesis.cancel()}catch(e){}tts?.stop?.()}};
+$("dvClose").onclick=()=>{$("drive").classList.remove("on");try{speechSynthesis.cancel()}catch(e){}tts?.stop?.();lock?.release?.();lock=null};
+addEventListener("keydown",ev=>{if(!$("drive").classList.contains("on"))return;if(ev.key==="ArrowRight"||ev.key===" "){ev.preventDefault();$("dvGo").click()}if(ev.key==="ArrowLeft")$("dvBack").click();if(ev.key==="Escape")$("dvClose").click()});
+
+/* ---------- board ---------- */
+let posts=[],filt="all";
+function renderPosts(){
+  const l=posts.filter(p=>filt==="all"||p.kind===filt).sort((a,b)=>(b.at||0)-(a.at||0));
+  $("posts").innerHTML=l.length?l.map(p=>`<article class="post"><div class="k"><span class="pill ${p.kind==="training"?"tr":""}">${p.kind==="training"?"Training":"News"}</span>${p.at?new Date(p.at).toLocaleDateString([], {month:"short",day:"numeric",year:"numeric"}):""}${p.by?" · "+esc(p.by):""}</div><h3>${esc(p.title)}</h3><p>${esc(p.body)}</p></article>`).join(""):'<p class="muted">No posts yet.</p>';
+}
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filt=b.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute("aria-pressed",x===b));renderPosts()});
+$("newPost").onclick=()=>{$("pTitle").value="";$("pBody").value="";$("dPost").showModal()};
+$("fPost").addEventListener("submit",async ev=>{ev.preventDefault();const btn=ev.submitter?.value;$("dPost").close();if(btn!=="ok"||!db)return;
+  const id="p"+Date.now().toString(36);const p={kind:$("pKind").value,title:$("pTitle").value.trim(),body:$("pBody").value.trim(),at:Date.now(),by:""};
+  try{await db.doc("posts/"+id).set(p);toast("Posted")}catch(e){toast("Only the app owner can post right now")}});
+
+/* ---------- nav ---------- */
+function go(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));document.querySelectorAll(".tabs button").forEach(b=>b.toggleAttribute("aria-current",b.dataset.v===v)||b.dataset.v===v&&b.setAttribute("aria-current","page"));
+  if(v==="sheet")renderSheet();if(location.hash.slice(1)!==v)history.replaceState(null,"","#"+v);scrollTo(0,0)}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>go(b.dataset.v));
+addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(["clock","sheet","runs","board"].includes(h))go(h)});
+
+function render(){renderClock();renderBase();renderToday();if($("v-sheet").classList.contains("on"))renderSheet()}
+render();
+{const h=location.hash.slice(1);if(["sheet","runs","board"].includes(h))go(h)}
+
+/* ---------- route to Google Maps ---------- */
+const GM_LS="pd_quick_routes",GM_PER=10;
+let gm={id:null,name:"",which:"am",town:"",stops:[],done:[]},gmList=[],gmSample=null,gmCol=null,gmDb=null;
+try{gmList=JSON.parse(localStorage.getItem(GM_LS)||"[]")}catch(e){}
+try{const tw=localStorage.getItem("pd_gm_town");if(tw)$("gmTown").value=tw}catch(e){}
+const gmIsLL=s=>/^\s*-?\d{1,3}\.\d+\s*,\s*-?\d{1,3}\.\d+\s*$/.test(s);
+function gmPlace(s){s=String(s||"").trim().replace(/\s*\((?:\d+|[A-Z])\)/g,"").trim();if(!s)return"";if(gmIsLL(s))return s.replace(/\s+/g,"");const town=$("gmTown").value.trim()||gm.town;return(!s.includes(",")&&town)?s+", "+town:s}
+function gmLegs(){const pts=gm.stops.map((s,i)=>({...s,n:i+1,q:gmPlace(s.place)})).filter(s=>s.q);const legs=[];
+  for(let i=0;i<pts.length;i+=GM_PER){const g=pts.slice(i,i+GM_PER),d=g[g.length-1],w=g.slice(0,-1);
+    let u="https://www.google.com/maps/dir/?api=1&travelmode=driving&dir_action=navigate&destination="+encodeURIComponent(d.q);
+    if(w.length)u+="&waypoints="+w.map(x=>encodeURIComponent(x.q)).join("%7C");legs.push({from:g[0].n,to:d.n,u})}return legs}
+function gmShowView(){$("runPick").hidden=true;$("runShow").hidden=true;$("gmShow").hidden=false;scrollTo(0,0)}
+function gmHide(){$("gmShow").hidden=true;$("runPick").hidden=false;gmRenderSaved()}
+function gmDraw(){const has=gm.stops.length>0;$("gmCheck").hidden=!has;$("gmGo").hidden=!has;if(!has)return;
+  $("gmName").value=gm.name||"";$("gmCount").textContent=gm.stops.length+" stops";
+  $("gmStops").innerHTML=gm.stops.map((s,i)=>`<li class="stop"><span class="num">${i+1}</span><div><input data-i="${i}" value="${esc(s.place)}" aria-label="Stop ${i+1} address" autocomplete="off"${s.approx?' style="border-color:var(--red)"':''}><div class="tm">${s.approx?'<span class="ap">Not found on the map · </span>':(s.lat!=null?'✓ on the map · ':'')}${esc(s.time||"")}${s.note?" · "+esc(s.note):""}</div></div><div class="mv"><button data-up="${i}" aria-label="Move up">↑</button><button data-x="${i}" aria-label="Remove">✕</button></div></li>`).join("");
+  gmDrawLegs()}
+function gmDrawLegs(){const L=gmLegs();
+  $("gmLegs").innerHTML=L.length?L.map((l,k)=>`<a class="leg${gm.done.includes(k)?" done":""}" data-k="${k}" href="${esc(l.u)}" target="_blank" rel="noopener"><b>▶ ${L.length>1?"Leg "+(k+1)+": ":""}stops ${l.from} to ${l.to}</b><span>${gm.done.includes(k)?"Opened · tap to open again":"Opens Google Maps and starts talking"}</span></a>`).join(""):'<p class="small muted">Add at least one stop.</p>'}
+$("gmStops").addEventListener("input",ev=>{const i=ev.target.dataset.i;if(i!==undefined){gm.stops[i].place=ev.target.value;delete gm.stops[i].lat;delete gm.stops[i].lng;gm.stops[i].approx=false;ev.target.style.borderColor="";gmDrawLegs()}});
+$("gmStops").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;
+  if(b.dataset.up!==undefined){const i=+b.dataset.up;if(i>0){[gm.stops[i-1],gm.stops[i]]=[gm.stops[i],gm.stops[i-1]];gmDraw()}}
+  if(b.dataset.x!==undefined){gm.stops.splice(+b.dataset.x,1);gmDraw()}});
+$("gmLegs").addEventListener("click",ev=>{const a=ev.target.closest("[data-k]");if(!a)return;const k=+a.dataset.k;if(!gm.done.includes(k)){gm.done.push(k);setTimeout(gmDrawLegs,300)}});
+$("gmAdd").onclick=()=>{gm.stops.push({place:"",time:""});gmDraw();const ins=$("gmStops").querySelectorAll("input");ins[ins.length-1]?.focus()};
+$("gmName").oninput=()=>{gm.name=$("gmName").value};
+$("gmTown").onchange=()=>{try{localStorage.setItem("pd_gm_town",$("gmTown").value.trim())}catch(e){}gmDrawLegs()};
+$("gmNew").onclick=()=>{gm={id:null,name:"",which:amNow()?"am":"pm",town:"",stops:[],done:[]};$("gmText").value="";$("gmFile").value="";$("gmStatus").textContent="";$("gmWhich").value=gm.which;$("gmIn").hidden=false;gmDraw();gmShowView()};
+$("gmBack").onclick=gmHide;
+$("gmCopy").onclick=async()=>{const L=gmLegs();const txt=(gm.name||"Route")+"\n"+L.map((l,k)=>(L.length>1?"Leg "+(k+1)+" ":"")+"(stops "+l.from+"-"+l.to+"): "+l.u).join("\n");try{await navigator.clipboard.writeText(txt);toast("Links copied")}catch(e){toast("Couldn't copy")}};
+$("gmClock").onclick=()=>{go("clock");openStatus("dr",{what:gm.which==="pm"?"t:pm":"t:am",route:"other"})};
+async function gmPersist(){try{localStorage.setItem(GM_LS,JSON.stringify(gmList))}catch(e){}}
+$("gmSave").onclick=async()=>{if(!gm.id)gm.id="q"+Date.now().toString(36);gm.name=$("gmName").value.trim()||gm.name||"Route "+new Date().toLocaleDateString();gm.town=$("gmTown").value.trim();gm.saved=Date.now();
+  const rec=JSON.parse(JSON.stringify(gm));gmList=gmList.filter(x=>x.id!==gm.id);gmList.unshift(rec);gmList=gmList.slice(0,20);await gmPersist();
+  if(gmDb){try{await gmDb.doc(gmCol+"/"+rec.id).set(rec)}catch(e){}}toast("Route saved");$("gmName").value=gm.name};
+function gmRenderSaved(){const el=$("gmSaved");if(!gmList.length){el.innerHTML="";return}
+  el.innerHTML='<p class="small muted" style="margin:6px 0 0">Saved routes</p>'+gmList.map(r=>`<div class="gmq"><button class="open" data-o="${esc(r.id)}">${esc(r.name)} <span class="small muted">· ${r.stops.length} stops</span></button><button class="btn ghost sm" data-d="${esc(r.id)}" style="flex:0 0 auto" aria-label="Delete ${esc(r.name)}">✕</button></div>`).join("")}
+$("gmSaved").addEventListener("click",async ev=>{const o=ev.target.closest("[data-o]"),d=ev.target.closest("[data-d]");
+  if(o){const r=gmList.find(x=>x.id===o.dataset.o);if(!r)return;gm=JSON.parse(JSON.stringify(r));gm.done=[];if(r.town)$("gmTown").value=r.town;$("gmWhich").value=r.which||"am";$("gmIn").hidden=true;gmDraw();gmShowView()}
+  if(d){const id=d.dataset.d;gmList=gmList.filter(x=>x.id!==id);await gmPersist();if(gmDb){try{await gmDb.doc(gmCol+"/"+id).delete()}catch(e){}}gmRenderSaved()}});
+gmRenderSaved();
+/* find stops on the map (OpenStreetMap Nominatim, one request a second) */
+async function gmGeocode(st){const town=$("gmTown").value.trim()||gm.town;let n=0,miss=0;
+  for(const s of gm.stops){if(s.lat!=null)continue;const q=gmPlace(s.place);if(!q)continue;
+    if(gmIsLL(q)){const [a,b]=q.split(",").map(Number);s.lat=a;s.lng=b;s.approx=false;continue}
+    st.textContent="Finding stop "+(gm.stops.indexOf(s)+1)+" of "+gm.stops.length+" on the map…";
+    try{const r=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=ca&q="+encodeURIComponent(q));const j=await r.json();
+      if(j[0]){s.lat=+j[0].lat;s.lng=+j[0].lon;s.approx=false;n++}else{s.approx=true;miss++}}catch(e){s.approx=true;miss++}
+    await new Promise(r=>setTimeout(r,1100))}
+  gmDraw();return miss}
+$("gmNav").onclick=async()=>{const st=$("gmNavSt");st.style.color="";if(!navigator.onLine){st.textContent="Needs internet to find the stops and the roads.";return}
+  $("gmNav").disabled=true;const miss=await gmGeocode(st);$("gmNav").disabled=false;
+  const ok=gm.stops.filter(s=>s.lat!=null);
+  if(miss){st.style.color="var(--red)";st.textContent=miss+" stop"+(miss>1?"s":"")+" couldn't be found (in red). Fix them, or tap again to go without them.";gm._skipOk=true;if(!gm._skip){gm._skip=1;return}}
+  if(ok.length<1){st.textContent="No stops on the map yet.";return}
+  st.textContent="";NAV.start({title:gm.name||"this route",stops:ok.map(s=>({lat:s.lat,lng:s.lng,label:s.place.replace(/,.*$/,""),time:s.time}))})};
+/* reading the route */
+function gmLoadScript(src){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+async function gmPdf(file){const B="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+  if(!window.pdfjsLib){await gmLoadScript(B+"pdf.min.js");pdfjsLib.GlobalWorkerOptions.workerSrc=B+"pdf.worker.min.js"}
+  const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;let text="",imgs=[];
+  for(let p=1;p<=pdf.numPages;p++){const pg=await pdf.getPage(p);const c=await pg.getTextContent();let line="",last=null;
+    for(const it of c.items){const y=Math.round(it.transform[5]);if(last!==null&&Math.abs(y-last)>2){text+=line.trim()+"\n";line=""}line+=it.str+" ";last=y}text+=line.trim()+"\n\n";
+    if(p<=6&&text.trim().length<40*p){const v=pg.getViewport({scale:1.6}),cv=document.createElement("canvas");cv.width=v.width;cv.height=v.height;await pg.render({canvasContext:cv.getContext("2d"),viewport:v}).promise;imgs.push(await new Promise(r=>cv.toBlob(r,"image/jpeg",.85)))}}
+  return{text:text.trim().length>40?text:"",imgs:text.trim().length>40?[]:imgs}}
+function gmRough(text,which){let secs=text.split(/\bRun:\s*/);if(secs.length>2){secs=secs.slice(1);const want=which==="pm"?/PM/:/AM/;text=secs.find(s=>want.test(s.split("\n")[0]))||secs[0]}
+  const lines=text.split(/\n+/).map(l=>l.trim()).filter(Boolean),out=[],tmRe=/\b\d{1,2}:\d{2}\s*(?:[AaPp]\.?[Mm]\.?)?/;
+  const stopLines=lines.filter(l=>/\bStop\s+\d+\s+\S/.test(l));
+  if(stopLines.length){for(const l of stopLines){const m=l.match(/\bStop\s+\d+\s+(.+?)(?:\s*\(|\s{2,}|$)/);if(m)out.push({place:m[1].trim(),time:(l.match(tmRe)||[""])[0]})}return out}
+  for(const l of lines){const ll=l.match(/-?\d{1,3}\.\d{3,}\s*,\s*-?\d{1,3}\.\d{3,}/);const tm=(l.match(tmRe)||[""])[0];const rest=l.replace(tmRe," ");
+  if(ll)out.push({place:ll[0].replace(/\s+/g,""),time:tm});else{const a=rest.match(/(?:^|\s)(\d{1,6}[A-Z]?\s+[A-Za-z0-9 .'-]{2,40}?\b(?:ST|STREET|AVE?|AVENUE|DR|DRIVE|RD|ROAD|CRES|CRESCENT|CL|CLOSE|BLVD|WAY|PL|PLACE|CT|COURT|LANE|LN|TRAIL|GATE|BAY|PARK|HTS|GREEN|ROW|CIR|CIRCLE|TERR|TERRACE|WYND|LINK|COMMON|CMN|SQ|HWY)\b\.?)/i);if(a)out.push({place:a[1].trim(),time:tm})}}
+  return out.filter((s,i)=>!i||s.place.toLowerCase()!==out[i-1].place.toLowerCase())}
+$("gmFind").onclick=async()=>{const st=$("gmStatus"),btn=$("gmFind"),file=$("gmFile").files[0];let text=$("gmText").value.trim(),imgs=[];
+  if(!text&&!file){st.textContent="Paste the route or add a file first.";return}
+  btn.disabled=true;st.style.color="";
+  try{
+    if(file){st.textContent="Reading the file…";if(/pdf/i.test(file.type)||/\.pdf$/i.test(file.name)){const r=await gmPdf(file).catch(()=>{throw new Error("Couldn't open that PDF. Copy the text out of it and paste it in the box instead.")});text=(text+"\n\n"+r.text).trim();imgs=r.imgs}else imgs=[file]}
+    const which=$("gmWhich").value,town=$("gmTown").value.trim();gm.which=which;gm.town=town;
+    let stops=null,name="";
+    if(gmSample){st.textContent="Pulling out the stops…";
+      try{const prompt=`A school bus driver in Alberta, Canada was sent this route at short notice and wants every stop pinned in Google Maps, in driving order, so Google can read out directions.
+Pull out the stops for the ${which==="pm"?"AFTERNOON (PM)":"MORNING (AM)"} run. If the material only has one run, use that one. Keep the order the bus visits them. Include school(s) as stops where the bus goes to them. Leave out the bus yard and the start point.
+For each stop give:
+- place: something Google Maps can find. A full street address with town and province (the stops are in ${town||"the town named in the route"} unless the route says otherwise), a school or business name with town, or "lat,lng" if coordinates are given. For a rural stop with no address, give the closest road intersection Google can find, like "Range Road 243 & Township Road 452, Ponoka County, AB", and set approx to true.
+- time: the stop time if given, else "".
+- approx: true if place is a guess or not a precise address.
+NEVER include student names, phone numbers, grades or any other personal details in any field.
+Also give name: a short route name like "606F morning".
+Answer with JSON only: {"name":"...","stops":[{"place":"...","time":"...","approx":false}]}
+
+ROUTE MATERIAL:
+${text.slice(0,60000)||"(see the attached images)"}`;
+        const opts={modelTier:"default"};if(imgs.length)opts.images=imgs.slice(0,6);
+        const j=await gmSample.json(prompt,opts);stops=(j&&Array.isArray(j.stops))?j.stops.map(s=>({place:String(s.place||""),time:String(s.time||""),approx:!!s.approx})).filter(s=>s.place):null;name=String(j?.name||"")}
+      catch(e){if(e?.code==="not_granted")gmSample=null;st.textContent="Claude couldn't read it ("+(e?.code||"error")+"), trying a simple read…"}}
+    if(!stops||!stops.length){if(!text){throw new Error(imgs.length?"Reading photos needs Claude, which isn't available here. Type or paste the addresses instead.":"No text found.")}stops=gmRough(text,which);name=name||""}
+    if(!stops.length)throw new Error("Couldn't find any stops. Try pasting just the addresses, one per line.");
+    gm.stops=stops;gm.name=name||gm.name;gm.done=[];gm.id=null;gmDraw();
+    st.textContent="Found "+stops.length+" stops. Check them below.";$("gmCheck").scrollIntoView({behavior:"smooth"});
+  }catch(e){st.style.color="var(--red)";st.textContent=e.message||"Something went wrong reading that."}
+  btn.disabled=false};
+
+/* runs file (kept on this phone only) */
+function rfDraw(){const ids=PDRUNS.imported();$("rfTxt").textContent=ids.length?"Kept on this phone only. Runs loaded: "+ids.length+".":"Load the runs file I made for you to see your real runs. It stays on this phone and never goes online. The demo run is made up, for trying it out.";
+  $("rfList").innerHTML=ids.map(id=>`<div class="gmq"><span style="flex:1;font-weight:700">${esc(rName(id))}</span><button class="btn ghost sm" data-rf="${esc(id)}" style="flex:0 0 auto" aria-label="Remove ${esc(id)}">Remove</button></div>`).join("")}
+$("rfIn").onchange=async()=>{const f=$("rfIn").files[0];if(!f)return;try{const n=PDRUNS.importText(await f.text());toast(n+" runs loaded");setTimeout(()=>location.reload(),700)}catch(e){toast(e.message||"Couldn't read that file")}$("rfIn").value=""};
+$("rfList").addEventListener("click",ev=>{const b=ev.target.closest("[data-rf]");if(b){PDRUNS.remove(b.dataset.rf);location.reload()}});
+rfDraw();
+/* news without an account: sample posts */
+if(!window.claude?.use){posts=[{id:"s1",kind:"news",title:"Sample post",body:"News from the office shows up here. In the full version, dispatch and supervisors post updates, and every driver sees them.",at:Date.now()},{id:"s2",kind:"training",title:"Sample training post",body:"Training material and newsletters get posted here too.",at:Date.now()-864e5}];setTimeout(renderPosts,0)}
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+/* ---------- connect capabilities ---------- */
+(async()=>{
+  if(!window.claude?.use)return;
+  claude.use("tts").then(t=>{tts=t}).catch(()=>{});
+  claude.use("sample").then(s=>{gmSample=s}).catch(()=>{});
+  claude.use("downloads").then(d=>{if(d){dl=d;$("dlSheet").hidden=false}}).catch(()=>{});
+  try{
+    const [d,u]=await Promise.all([claude.use("db"),claude.use("user")]);
+    if(!d||!u){$("posts").innerHTML='<p class="muted">Posts need you to be signed in.</p>';return}
+    uid=await u.id();colPath="data/users/"+uid;
+    gmCol="data/quick/"+uid;d.collection(gmCol).onSnapshot(snap=>{gmDb=d;const r=snap.docs.map(s=>s.data()).filter(x=>x&&x.id&&Array.isArray(x.stops));const ids=new Set(r.map(x=>x.id));const local=gmList.filter(x=>!ids.has(x.id));local.forEach(x=>d.doc(gmCol+"/"+x.id).set(x).catch(()=>{}));gmList=r.concat(local).sort((a,b)=>(b.saved||0)-(a.saved||0));gmPersist();gmRenderSaved()},()=>{});
+    const timer=setTimeout(()=>{$("storeNote").textContent="Still connecting to your account. Entries are kept on this phone meanwhile."},10000);
+    d.collection(colPath).onSnapshot(snap=>{
+      clearTimeout(timer);
+      const all=snap.docs.map(s=>s.data());const st=all.find(x=>x.id==="settings");
+      if(st){cfg={route:st.route||"",bus:st.bus||"",pre:st.pre||20,loc:st.loc||LOCS[0],base:st.base||4,preAuto:st.preAuto??15,sentOT:st.sentOT||[]};try{localStorage.setItem(CFG,JSON.stringify(cfg))}catch(e){}}
+      else if(!db&&!snap.metadata?.fromCache&&(cfg.route||cfg.bus))d.doc(colPath+"/settings").set({...cfg,id:"settings"}).catch(()=>{});
+      const remote=all.filter(isEntry);
+      if(!db){ // first load: push any entries kept on this phone that aren't online yet
+        db=d;const ids=new Set(remote.map(x=>x.id));const extra=lsLoad().filter(x=>!ids.has(x.id));
+        entries=remote.map(x=>({...x})).concat(extra);
+        extra.reduce((p,x)=>p.then(()=>d.doc(colPath+"/"+x.id).set(x)).catch(()=>{}),Promise.resolve()).then(()=>{if(extra.length){try{localStorage.removeItem(LS)}catch(e){}}});
+      } else if(!snap.metadata?.hasPendingWrites){entries=remote.map(x=>({...x}))}
+      $("storeNote").textContent="Saved to your account, so it's there on any device you sign in on.";
+      render();
+    },err=>{clearTimeout(timer);$("storeNote").textContent="Couldn't reach your account. Entries are kept on this phone."});
+    d.collection("posts").onSnapshot(snap=>{posts=snap.docs.map(s=>s.data());renderPosts()},()=>{$("posts").innerHTML='<p class="muted">Couldn\'t load posts.</p>'});
+    try{isOwner=!!(await u.canEdit());$("newPost").hidden=!isOwner}catch(e){}
+  }catch(e){}
+})();
+window.claude?.hot?.snapshot?.(()=>({v:location.hash.slice(1)}));
+}
+</script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="nav.js"></script>
+</body>
+</html>

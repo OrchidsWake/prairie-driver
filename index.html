@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <meta name="description" content="A phone app for school bus drivers. Clock in and out by kind of work, keep a timesheet with odometer readings, pull up turn by turn directions for a run and have them read aloud, turn a pasted or uploaded route into Google Maps navigation links with every stop pinned, and read news and training posts. Looks like a bold yellow and charcoal mobile app with a bottom tab bar.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#f4f2ec,#121417);--card:light-dark(#ffffff,#1d2025);--ink:light-dark(#16181b,#f1efe9);--mute:light-dark(#5d6168,#a3a7ad);
@@ -169,10 +169,24 @@ textarea{min-height:80px}
 #signin h2{font-size:36px;font-weight:800}#signin p{margin:6px 0}#siErr{color:var(--red);font-weight:600;min-height:1.2em}
 #signin .btn{width:100%;margin-top:6px}.gbtn{background:#fff;color:#1f1f1f;border:2px solid #dadce0;display:flex;align-items:center;justify-content:center;gap:10px}.sior{text-align:center;color:var(--mute);margin:8px 0 2px;font-size:14px}.linkbtn2{display:block;width:100%;background:none;border:0;color:var(--mute);text-decoration:underline;min-height:44px;font-size:15px}
 .whob{background:none;border:0;font-weight:700;font-size:14px;color:var(--yink);min-height:40px;text-decoration:underline}
+html[data-skin=prairie]{color-scheme:light;--bg:#f4f4f2;--card:#fff;--ink:#17171a;--mute:#66666d;--line:#e6e4e0;--y:#c8102e;--yink:#fff;--char:#1b1b1f;--red:#c8102e}
+html[data-skin=prairie] body{font-family:Inter,system-ui,sans-serif}
+html[data-skin=prairie] :is(h1,h2,h3,.big,.timer,.stat b,.st,.nv-tx b,.nv-tx span,.nv-stop b,.run b,.prompt b,.drive .say,.drive .n){font-family:Inter,system-ui,sans-serif;letter-spacing:-.02em}
+html[data-skin=prairie] header{background:#fff;color:#17171a;border-bottom:4px solid #c8102e}
+html[data-skin=prairie] header h1{font-weight:800;font-size:24px}html[data-skin=prairie] header h1 .co{color:#c8102e}
+html[data-skin=prairie] .beta{background:#c8102e;color:#fff}html[data-skin=prairie] .whob{color:#17171a}
+html[data-skin=prairie] .card{border-radius:18px;box-shadow:0 1px 2px #0000000d,0 4px 14px #00000008}
+html[data-skin=prairie] .st.dr{background:#c8102e;color:#fff}html[data-skin=prairie] .st.on{background:#2b4c7e}
+html[data-skin=prairie] .tabs{background:#fff;border-top:1px solid #e6e4e0}html[data-skin=prairie] .tabs button{color:#8a8a90}html[data-skin=prairie] .tabs button[aria-current=page]{color:#c8102e}
+html[data-skin=prairie] .clock .timer{font-weight:800}
+html[data-skin=night]{color-scheme:dark;--bg:#0c0f14;--card:#151a21;--ink:#eef0f3;--mute:#9aa1ab;--line:#252b34;--y:#ffb000;--yink:#121212;--char:#05070a;--red:#ff6b5c;--go:#4fd18b}
+html[data-skin=night] header{background:#05070a;color:#ffb000;border-bottom:1px solid #252b34}html[data-skin=night] .beta{background:#ffb000;color:#121212}html[data-skin=night] .whob{color:#ffb000}
+html[data-skin=night] .card{border-radius:18px}html[data-skin=night] .btn{min-height:60px;font-size:20px}html[data-skin=night] .st{min-height:104px;font-size:28px}
+html[data-skin=night] .tabs{background:#05070a;border-top:1px solid #252b34}
 </style>
 </head>
 <body>
-<header><h1>Prairie Driver <span class="beta">BETA</span></h1><div class="who" id="who"></div></header>
+<header><h1><span class="co" id="coName">Prairie</span> Driver <span class="beta">BETA</span></h1><div class="who" id="who"></div></header>
 <main>
 <section class="view on" id="v-clock">
   <div class="card clock" id="clockCard">
@@ -347,9 +361,11 @@ textarea{min-height:80px}
 </form></dialog>
 
 <dialog id="dSet"><form method="dialog" id="fSet">
-  <h3>My regular run</h3>
+  <h3>Settings</h3>
   <p class="muted small" style="margin:0">This fills in automatically when you sign on. Spare drivers can leave it blank.</p>
   <label for="stRoute">Regular run</label><select id="stRoute"></select>
+  <div class="grid2"><div><label for="stSkin">App look</label><select id="stSkin"><option value="prairie">Prairie (red and white)</option><option value="night">Night shift (dark)</option><option value="classic">School bus (yellow)</option></select></div>
+  <div><label for="stCo">Company</label><select id="stCo"><option>Prairie</option><option>Southland</option><option>Cold Lake</option><option>McCluskey</option><option>Montgomery</option><option>Pacific Western</option></select></div></div>
   <label for="stBus">Regular bus #</label><input id="stBus" inputmode="numeric" autocomplete="off">
   <label for="stLoc">Location (for the timesheet)</label><select id="stLoc"></select>
   <label for="stBase">School run base pay (hours per day)</label><input id="stBase" type="number" min="0" max="12" step="0.25" inputmode="decimal">
@@ -442,6 +458,7 @@ textarea{min-height:80px}
 </div>
 <div class="toast" id="toast" role="status"></div>
 
+<script>try{const L=JSON.parse(localStorage.getItem("pd_look")||"{}");document.documentElement.dataset.skin=L.skin||"prairie"}catch(e){document.documentElement.dataset.skin="prairie"}</script>
 <script src="config.js"></script>
 <script src="cloud.js"></script>
 <script src="runs.js"></script>
@@ -1029,6 +1046,12 @@ $("exGo").onclick=async()=>{const st=$("exSt");st.textContent="Gathering entries
   finally{entries=keep;cfg=keepCfg}
   const blob=new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="Payroll_"+ymd(new Date(P.s))+"_to_"+ymd(new Date(P.e-864e5))+".csv";document.body.appendChild(a);a.click();a.remove();
   st.textContent=n+" lines from "+Object.keys(by).length+" driver"+(Object.keys(by).length===1?"":"s")+". Opens in Excel."}catch(e){st.textContent="Couldn't export: "+e.message}};
+/* look + company (kept on this phone) */
+let look={skin:"prairie",co:"Prairie"};try{Object.assign(look,JSON.parse(localStorage.getItem("pd_look")||"{}"))}catch(e){}
+function applyLook(){document.documentElement.dataset.skin=look.skin;$("coName").textContent=look.co;document.title=look.co+" Driver";$("stSkin").value=look.skin;$("stCo").value=look.co;
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=look.skin==="night"?"#05070a":look.skin==="classic"?"#f5b800":"#ffffff"}
+applyLook();
+$("stSkin").onchange=$("stCo").onchange=()=>{look.skin=$("stSkin").value;look.co=$("stCo").value;try{localStorage.setItem("pd_look",JSON.stringify(look))}catch(e){}applyLook()};
 /* ---------- connect capabilities ---------- */
 (async()=>{
   if(!window.claude?.use)return;

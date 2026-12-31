@@ -213,7 +213,9 @@ textarea{min-height:80px}
   <div class="card"><h3>Ready for the portal</h3><p class="small muted" style="margin:4px 0 8px">Only what you have to log: school run time past your base (worked out for you) and any other work. Laid out like the Timesheet Entry form. Copy a day, put it in, then tick Entered.</p><div id="portal"></div></div>
   <div class="card"><h3>Every entry</h3><div id="sheetDays"></div></div>
   <div class="card" id="adminCard" hidden><div class="row" style="align-items:baseline"><h3 style="flex:1 1 auto">All drivers this week</h3><button class="btn ghost sm" id="adRef" style="flex:0 0 auto">Refresh</button></div>
-    <p class="small muted" style="margin:4px 0 8px">Only you see this (admin). Testers' entries as they log them.</p><div id="adList"></div><h3 style="margin-top:14px">Time off requests</h3><div id="adTo"></div><h3 style="margin-top:14px">Problem reports</h3><div id="adRep"></div></div>
+    <p class="small muted" style="margin:4px 0 8px">Only you see this (admin). Testers' entries as they log them.</p><div id="adList"></div><h3 style="margin-top:14px">Payroll export</h3><p class="small muted" style="margin:4px 0 8px">Every driver's time for a pay period, laid out like the timesheet portal (Location, Work Type, Unit, Date, Start, End, Hours, Comments). School run time inside the base is left out, the same as the portal.</p>
+    <div class="row"><select id="exPer" style="flex:1 1 auto"></select><button class="btn y sm" id="exGo" style="flex:0 0 auto">Download spreadsheet</button></div><p class="small" id="exSt" style="margin:6px 0 0"></p>
+    <h3 style="margin-top:14px">Time off requests</h3><div id="adTo"></div><h3 style="margin-top:14px">Problem reports</h3><div id="adRep"></div></div>
   <button class="btn ghost" id="repBtn" style="width:100%;margin-bottom:14px">Report a problem</button>
 </section>
 
@@ -956,7 +958,7 @@ $("fRep").addEventListener("submit",async ev=>{if(ev.submitter?.value!=="ok")ret
   if(!window.PDCLOUD){toast("Reports need an account (coming soon)");return}
   try{const {fs}=await PDCLOUD.ready;const u=await PDCLOUD.user();await fs.collection("reports").add({text:txt,at:Date.now(),uid:u.uid,name:u.displayName||u.email,page:location.hash,ua:navigator.userAgent.slice(0,200),ver:"beta"});toast("Sent, thanks!")}catch(e){toast("Couldn't send: "+e.message)}});
 if(window.PDCLOUD){PDCLOUD.user().then(async u=>{const {fs}=await PDCLOUD.ready;fs.doc("users/"+u.uid+"/profile/info").set({name:u.displayName||"",email:u.email,seen:Date.now()},{merge:true}).catch(()=>{});
-  try{await fs.collection("adminCheck").limit(1).get();$("adminCard").hidden=false;adLoad();adTimeOff()}catch(e){}})}
+  try{await fs.collection("adminCheck").limit(1).get();$("adminCard").hidden=false;exFill();adLoad();adTimeOff()}catch(e){}})}
 /* ---------- Pay ---------- */
 {const a=$("ukgBtn"),ua=navigator.userAgent;if(/iPhone|iPad|iPod/.test(ua))a.href="https://apps.apple.com/ca/app/ukg-pro/id6445849909";else if(/Android/.test(ua))a.href="intent://#Intent;package=com.ukg.oneapp;S.browser_fallback_url="+encodeURIComponent("https://play.google.com/store/apps/details?id=com.ukg.oneapp")+";end";}
 const PAYK="pd_pay";let pay={rate:0,over:{},start:"",len:14,lag:5},pyOff=0,toList=[];
@@ -1010,6 +1012,19 @@ async function adTimeOff(){const {fs}=await PDCLOUD.ready;try{const s=await fs.c
   $("adTo").innerHTML=l.length?l.map((r,i)=>`<div class="pe"><b>${esc(r.name||"Driver")}</b> · ${esc(r.kind)} · ${esc(r.from)}${r.to!==r.from?" to "+esc(r.to):""} · <b>${esc(r.status)}</b>${r.note?`<div class="small muted">${esc(r.note)}</div>`:""}${r.status==="pending"?`<div class="row" style="margin-top:6px"><button class="btn y sm" data-ta="${i}" data-s="approved">Approve</button><button class="btn ghost sm" data-ta="${i}" data-s="denied">Deny</button></div>`:""}</div>`).join(""):'<p class="muted small">No requests.</p>'}catch(e){$("adTo").innerHTML='<p class="small muted">Couldn\'t load time off.</p>'}}
 let adToRefs=[];
 $("adTo").addEventListener("click",async ev=>{const b=ev.target.closest("[data-ta]");if(!b)return;try{await adToRefs[+b.dataset.ta].update({status:b.dataset.s,decidedAt:Date.now()});toast("Done");adTimeOff()}catch(e){toast("Couldn't update: "+e.message)}});
+/* payroll export (admin): all drivers, portal layout, CSV that opens in Excel */
+function exFill(){const f=d=>new Date(d).toLocaleDateString("en-CA",{month:"short",day:"numeric"});$("exPer").innerHTML=[0,-1,-2,-3].map(o=>{const P=payPeriod(o);return`<option value="${o}">${f(P.s)} – ${f(P.e-864e5)}${o===0?" (current)":""}</option>`}).join("")}
+$("exGo").onclick=async()=>{const st=$("exSt");st.textContent="Gathering entries…";try{const {fs}=await PDCLOUD.ready;const P=payPeriod(+$("exPer").value);
+  const [pr,en]=await Promise.all([fs.collectionGroup("profile").get(),fs.collectionGroup("entries").get()]);const names={},sets={},by={};
+  pr.forEach(d=>{names[d.ref.parent.parent.id]=d.data().name||d.data().email});
+  en.forEach(d=>{const x=d.data(),u=d.ref.parent.parent.id;if(x.id==="settings"){sets[u]=x;return}if(isEntry(x)&&x.start>=P.s&&x.start<P.e)(by[u]=by[u]||[]).push(x)});
+  const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';const lines=[["Driver","Location","Work Type","Unit","Date","Start Time","End Time","Hours","Comments"].map(q).join(",")];
+  const keep=entries,keepCfg=cfg;let n=0;
+  try{for(const [u,list] of Object.entries(by)){entries=list;cfg={...keepCfg,...(sets[u]||{}),sentOT:[]};const rows=portalRows(list);
+      for(const r of rows){lines.push([names[u]||"Driver",cfg.loc||"",codeTxt(r.code),r.bus||"",ymd(new Date(r.start)),nice(new Date(r.start)),nice(new Date(r.end)),hrs(r.hours),r.cmt].map(q).join(","));n++}}}
+  finally{entries=keep;cfg=keepCfg}
+  const blob=new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="Payroll_"+ymd(new Date(P.s))+"_to_"+ymd(new Date(P.e-864e5))+".csv";document.body.appendChild(a);a.click();a.remove();
+  st.textContent=n+" lines from "+Object.keys(by).length+" driver"+(Object.keys(by).length===1?"":"s")+". Opens in Excel."}catch(e){st.textContent="Couldn't export: "+e.message}};
 /* ---------- connect capabilities ---------- */
 (async()=>{
   if(!window.claude?.use)return;

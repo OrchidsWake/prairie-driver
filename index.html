@@ -85,7 +85,7 @@ button.entry{width:100%;background:none;border:0;border-top:1px solid var(--line
 .steps li.note{grid-template-columns:1fr;background:light-dark(#fff6d6,#2e2a17);border-radius:8px;padding:8px 10px;border:0;margin:6px 0;font-weight:600}
 .steps li.cur{background:light-dark(#fff3c4,#3a3317);border-radius:8px}
 .stop-tag{display:inline-block;background:var(--y);color:var(--yink);border-radius:5px;padding:0 6px;font-weight:700;font-size:14px}
-.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--char);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--char);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
 .tabs button{background:none;border:0;color:#a9adb3;min-height:66px;font-weight:700;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .tabs button[aria-current=page]{color:var(--y)}
 .tabs svg{width:26px;height:26px}
@@ -213,7 +213,7 @@ textarea{min-height:80px}
   <div class="card"><h3>Ready for the portal</h3><p class="small muted" style="margin:4px 0 8px">Only what you have to log: school run time past your base (worked out for you) and any other work. Laid out like the Timesheet Entry form. Copy a day, put it in, then tick Entered.</p><div id="portal"></div></div>
   <div class="card"><h3>Every entry</h3><div id="sheetDays"></div></div>
   <div class="card" id="adminCard" hidden><div class="row" style="align-items:baseline"><h3 style="flex:1 1 auto">All drivers this week</h3><button class="btn ghost sm" id="adRef" style="flex:0 0 auto">Refresh</button></div>
-    <p class="small muted" style="margin:4px 0 8px">Only you see this (admin). Testers' entries as they log them.</p><div id="adList"></div><h3 style="margin-top:14px">Problem reports</h3><div id="adRep"></div></div>
+    <p class="small muted" style="margin:4px 0 8px">Only you see this (admin). Testers' entries as they log them.</p><div id="adList"></div><h3 style="margin-top:14px">Time off requests</h3><div id="adTo"></div><h3 style="margin-top:14px">Problem reports</h3><div id="adRep"></div></div>
   <button class="btn ghost" id="repBtn" style="width:100%;margin-bottom:14px">Report a problem</button>
 </section>
 
@@ -277,6 +277,18 @@ textarea{min-height:80px}
   </div>
 </section>
 
+<section class="view" id="v-pay">
+  <div class="pager"><button id="pyPrev" aria-label="Previous pay period">‹</button><div class="lbl" id="pyLbl"></div><button id="pyNext" aria-label="Next pay period">›</button></div>
+  <div class="card clock" style="margin-top:12px"><div class="state">Estimated pay this period, before deductions</div><div class="timer" id="pyGross">$0.00</div><div class="since" id="pyHrs"></div><div class="since" id="pyDay"></div></div>
+  <div class="card"><h3>Where it comes from</h3><div class="bytype" id="pyBy"></div><p class="small muted" id="pyNote" style="margin:8px 0 0"></p></div>
+  <div class="card"><div class="row" style="align-items:baseline"><h3 style="flex:1 1 auto">Pay stubs</h3><label class="btn ghost sm" for="stIn" style="flex:0 0 auto;display:flex;align-items:center;justify-content:center;cursor:pointer">+ Add stub</label></div>
+    <input id="stIn" type="file" accept="image/*,application/pdf" hidden><p class="small muted" style="margin:4px 0 8px">Photo or PDF of each stub. Kept on this phone only.</p><div id="stList"></div></div>
+  <div class="card"><div class="row" style="align-items:baseline"><h3 style="flex:1 1 auto">Time off</h3><button class="btn ghost sm" id="toNew" style="flex:0 0 auto">+ Request</button></div><div id="toList"></div></div>
+  <div class="card"><div class="row" style="align-items:baseline"><h3 style="flex:1 1 auto">Tax slips and documents</h3><label class="btn ghost sm" for="dcIn" style="flex:0 0 auto;display:flex;align-items:center;justify-content:center;cursor:pointer">+ Add</label></div>
+    <input id="dcIn" type="file" accept="image/*,application/pdf" hidden><p class="small muted" style="margin:4px 0 8px">T4s, ROEs, certificates. Kept on this phone only.</p><div id="dcList"></div></div>
+  <button class="btn ghost" id="pySet" style="width:100%;margin-bottom:14px">Pay rates and pay period</button>
+  <p class="small muted">In the full version, Prairie's payroll fills this in: real stubs, T4s and time off balances, so drivers don't need UKG.</p>
+</section>
 <section class="view" id="v-board">
   <div class="row" style="align-items:center"><h2 style="margin:0">News and training</h2><button class="btn ghost sm" id="newPost" style="flex:0 0 auto" hidden>+ Post</button></div>
   <div class="seg" role="group" aria-label="Filter posts" style="margin:12px 0"><button data-f="all" aria-pressed="true">All</button><button data-f="news" aria-pressed="false">News</button><button data-f="training" aria-pressed="false">Training</button></div>
@@ -288,6 +300,7 @@ textarea{min-height:80px}
   <button data-v="clock" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Clock</button>
   <button data-v="sheet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 2v4M16 2v4M4 10h16M8 14h3M8 17h6"/></svg>Timesheet</button>
   <button data-v="runs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M3 11h18M7 17v2M17 17v2M7 8h2M11 8h2M15 8h2"/></svg>Runs</button>
+  <button data-v="pay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.5" r="2.6"/><path d="M6 10v5M18 10v5"/></svg>Pay</button>
   <button data-v="board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 5h16v12H8l-4 3z"/><path d="M8 9h8M8 13h5"/></svg>News</button>
 </nav>
 
@@ -392,6 +405,21 @@ textarea{min-height:80px}
   <h3>Report a problem</h3><p class="small muted" style="margin:0">What went wrong, or what should work differently? It goes straight to the app's admin.</p>
   <label for="rpTxt">What happened</label><textarea id="rpTxt" maxlength="1000" style="min-height:120px"></textarea>
   <div class="row" style="margin-top:16px"><button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn y" value="ok">Send</button></div>
+</form></dialog>
+<dialog id="dPay"><form method="dialog" id="fPay">
+  <h3>Pay rates and pay period</h3><p class="small muted" style="margin:0">Only you can see these. Used to estimate your cheque.</p>
+  <label for="pyRate">Hourly rate ($)</label><input id="pyRate" type="number" step="0.01" min="0" inputmode="decimal">
+  <label for="pyOver">Different rates for some work (optional)</label><textarea id="pyOver" placeholder="One per line, pay code then rate, e.g.&#10;57 24.50&#10;122 18.00"></textarea>
+  <div class="grid2"><div><label for="pyStart">A pay period started on</label><input id="pyStart" type="date"></div><div><label for="pyLen">Paid every</label><select id="pyLen"><option value="14">2 weeks</option><option value="7">week</option></select></div></div>
+  <label for="pyLag">Payday is this many days after the period ends</label><input id="pyLag" type="number" min="0" max="30" inputmode="numeric">
+  <div class="row" style="margin-top:16px"><button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn y" value="ok">Save</button></div>
+</form></dialog>
+<dialog id="dTo"><form method="dialog" id="fTo">
+  <h3>Request time off</h3>
+  <div class="grid2"><div><label for="toFrom">From</label><input id="toFrom" type="date" required></div><div><label for="toTo">To</label><input id="toTo" type="date"></div></div>
+  <label for="toKind">Kind</label><select id="toKind"><option>Vacation</option><option>Sick</option><option>Personal</option><option>Unpaid</option><option>Appointment</option></select>
+  <label for="toNote">Note</label><input id="toNote" maxlength="200" autocomplete="off" placeholder="optional">
+  <div class="row" style="margin-top:16px"><button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn y" value="ok">Send request</button></div>
 </form></dialog>
 <dialog id="dPost"><form method="dialog" id="fPost">
   <h3>New post</h3>
@@ -793,13 +821,13 @@ $("fPost").addEventListener("submit",async ev=>{ev.preventDefault();const btn=ev
 
 /* ---------- nav ---------- */
 function go(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));document.querySelectorAll(".tabs button").forEach(b=>b.toggleAttribute("aria-current",b.dataset.v===v)||b.dataset.v===v&&b.setAttribute("aria-current","page"));
-  if(v==="sheet")renderSheet();if(location.hash.slice(1)!==v)history.replaceState(null,"","#"+v);scrollTo(0,0)}
+  if(v==="sheet")renderSheet();if(v==="pay")renderPay();if(location.hash.slice(1)!==v)history.replaceState(null,"","#"+v);scrollTo(0,0)}
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>go(b.dataset.v));
-addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(["clock","sheet","runs","board"].includes(h))go(h)});
+addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(["clock","sheet","runs","pay","board"].includes(h))go(h)});
 
 function render(){renderClock();renderBase();renderToday();if($("v-sheet").classList.contains("on"))renderSheet()}
 render();
-{const h=location.hash.slice(1);if(["sheet","runs","board"].includes(h))go(h)}
+{const h=location.hash.slice(1);if(["sheet","runs","pay","board"].includes(h))setTimeout(()=>go(h),0)}
 
 /* ---------- route to Google Maps ---------- */
 const GM_LS="pd_quick_routes",GM_PER=10;
@@ -921,13 +949,65 @@ async function adLoad(){if(!window.PDCLOUD)return;const {fs}=await PDCLOUD.ready
     $("adList").innerHTML=ids.length?'<table class="stack" style="width:100%"><thead><tr><th>Driver</th><th>Hours</th><th>Days</th><th>Last entry</th></tr></thead><tbody>'+ids.map(u=>{const b=by[u];return`<tr><td>${esc(names[u]||"Driver")}</td><td>${b?hrs(b.ms):"0.00"}</td><td>${b?b.days.size:0}</td><td>${b?esc(new Date(b.last).toLocaleString([], {weekday:"short",hour:"numeric",minute:"2-digit"})):"none yet"}</td></tr>`}).join("")+"</tbody></table>":'<p class="muted small">No drivers yet.</p>';
     $("adRep").innerHTML=rp.size?rp.docs.map(d=>{const r=d.data();return`<div class="post"><div class="k">${esc(r.name||"")} · ${esc(new Date(r.at).toLocaleString())}</div><p>${esc(r.text)}</p></div>`}).join(""):'<p class="muted small">No reports.</p>'}
   catch(e){$("adList").innerHTML='<p class="small" style="color:var(--red)">Couldn\'t load: '+esc(e.message)+'</p>'}}
-$("adRef").onclick=adLoad;
+$("adRef").onclick=()=>{adLoad();adTimeOff()};
 $("repBtn").onclick=()=>{$("rpTxt").value="";$("dRep").showModal()};
 $("fRep").addEventListener("submit",async ev=>{if(ev.submitter?.value!=="ok")return;const txt=$("rpTxt").value.trim();if(!txt)return;
   if(!window.PDCLOUD){toast("Reports need an account (coming soon)");return}
   try{const {fs}=await PDCLOUD.ready;const u=await PDCLOUD.user();await fs.collection("reports").add({text:txt,at:Date.now(),uid:u.uid,name:u.displayName||u.email,page:location.hash,ua:navigator.userAgent.slice(0,200),ver:"beta"});toast("Sent, thanks!")}catch(e){toast("Couldn't send: "+e.message)}});
 if(window.PDCLOUD){PDCLOUD.user().then(async u=>{const {fs}=await PDCLOUD.ready;fs.doc("users/"+u.uid+"/profile/info").set({name:u.displayName||"",email:u.email,seen:Date.now()},{merge:true}).catch(()=>{});
-  try{await fs.collection("adminCheck").limit(1).get();$("adminCard").hidden=false;adLoad()}catch(e){}})}
+  try{await fs.collection("adminCheck").limit(1).get();$("adminCard").hidden=false;adLoad();adTimeOff()}catch(e){}})}
+/* ---------- Pay ---------- */
+const PAYK="pd_pay";let pay={rate:0,over:{},start:"",len:14,lag:5},pyOff=0,toList=[];
+try{Object.assign(pay,JSON.parse(localStorage.getItem(PAYK)||"{}"))}catch(e){}
+const money=n=>"$"+(Math.round(n*100)/100).toLocaleString("en-CA",{minimumFractionDigits:2,maximumFractionDigits:2});
+const rateOf=c=>+(pay.over[c]??pay.rate)||0;
+function payPeriod(off){const len=+pay.len||14;let a=pay.start?new Date(pay.start+"T00:00"):weekStart(new Date());a=startOf(a);const now=startOf(new Date()).getTime();
+  let k=Math.floor((now-a.getTime())/(len*864e5));const s=new Date(a);s.setDate(s.getDate()+(k+off)*len);const e=new Date(s);e.setDate(e.getDate()+len);return{s:s.getTime(),e:e.getTime(),len}}
+function payCalc(P){const by={};let ms=0;const add=(c,m)=>{by[c]=(by[c]||0)+m;ms+=m};
+  for(let d=P.s;d<P.e;d+=864e5){const r=dayRun(d);if(r.list.length)add("64",Math.max(r.tot,r.base));
+    entries.filter(e=>isEntry(e)&&e.start>=d&&e.start<d+864e5&&codeOf(e)!=="64").forEach(e=>add(codeOf(e)||"?",dur(e)))}
+  let g=0;for(const [c,m] of Object.entries(by))g+=m/36e5*rateOf(c);return{by,ms,g}}
+function renderPay(){const P=payPeriod(pyOff),last=new Date(P.e-864e5),pd=new Date(P.e);pd.setDate(pd.getDate()+(+pay.lag||0)-1);
+  const f=d=>new Date(d).toLocaleDateString("en-CA",{month:"short",day:"numeric"});
+  $("pyLbl").textContent=f(P.s)+" – "+f(last)+(pyOff===0?" (now)":"");const c=payCalc(P);
+  $("pyGross").textContent=pay.rate?money(c.g):"Set your rate";$("pyHrs").textContent=hrs(c.ms)+" paid hours";$("pyDay").textContent=pay.start?"Payday about "+pd.toLocaleDateString("en-CA",{weekday:"short",month:"short",day:"numeric"}):"Set your pay period to see paydays";
+  const rows=Object.entries(c.by).sort((a,b)=>b[1]-a[1]);
+  $("pyBy").innerHTML=rows.length?rows.map(([k,m])=>`<div class="row" style="justify-content:space-between;padding:4px 0;border-top:1px solid var(--line)"><span>${esc(k==="64"?"64 School run (incl. base)":(codeTxt?codeTxt(k):k))}</span><b>${hrs(m)} h${pay.rate?" · "+money(m/36e5*rateOf(k)):""}</b></div>`).join(""):'<p class="muted small">No work logged in this period yet.</p>';
+  $("pyNote").textContent="School run days count your "+(cfg.base||4)+" hour base plus pre-trip, or your actual time if longer. An estimate only: check it against your stub.";
+  drawFiles();drawTo()}
+$("pyPrev").onclick=()=>{pyOff--;renderPay()};$("pyNext").onclick=()=>{if(pyOff<0){pyOff++;renderPay()}};
+$("pySet").onclick=()=>{$("pyRate").value=pay.rate||"";$("pyOver").value=Object.entries(pay.over).map(([c,r])=>c+" "+r).join("\n");$("pyStart").value=pay.start||"";$("pyLen").value=String(pay.len||14);$("pyLag").value=pay.lag??5;$("dPay").showModal()};
+async function paySave(){try{localStorage.setItem(PAYK,JSON.stringify(pay))}catch(e){}if(window.PDCLOUD){try{const {fs}=await PDCLOUD.ready;const u=await PDCLOUD.user();await fs.doc("users/"+u.uid+"/private/pay").set(pay)}catch(e){}}}
+$("fPay").addEventListener("submit",ev=>{if(ev.submitter?.value!=="ok")return;pay.rate=+$("pyRate").value||0;pay.over={};$("pyOver").value.split("\n").forEach(l=>{const m=l.trim().match(/^(\d+)\D+([\d.]+)/);if(m)pay.over[m[1]]=+m[2]});pay.start=$("pyStart").value;pay.len=+$("pyLen").value;pay.lag=+$("pyLag").value||0;paySave();renderPay();toast("Saved")});
+/* stubs + documents: IndexedDB on this phone */
+const IDB=()=>new Promise((ok,no)=>{const r=indexedDB.open("pd_files",1);r.onupgradeneeded=()=>r.result.createObjectStore("f",{keyPath:"id"});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function fAll(){try{const d=await IDB();return await new Promise(ok=>{const q=d.transaction("f").objectStore("f").getAll();q.onsuccess=()=>ok(q.result||[]);q.onerror=()=>ok([])})}catch(e){return[]}}
+async function fPut(o){const d=await IDB();await new Promise((ok,no)=>{const tx=d.transaction("f","readwrite");tx.objectStore("f").put(o);tx.oncomplete=ok;tx.onerror=()=>no(tx.error)})}
+async function fDel(id){const d=await IDB();await new Promise(ok=>{const tx=d.transaction("f","readwrite");tx.objectStore("f").delete(id);tx.oncomplete=ok})}
+async function drawFiles(){const all=(await fAll()).sort((a,b)=>b.at-a.at);const row=f=>`<div class="gmq"><button class="open" data-fv="${esc(f.id)}">${esc(f.name)} <span class="small muted">· ${esc(new Date(f.at).toLocaleDateString("en-CA",{month:"short",day:"numeric",year:"numeric"}))}</span></button><button class="btn ghost sm" data-fd="${esc(f.id)}" style="flex:0 0 auto" aria-label="Delete">✕</button></div>`;
+  const st=all.filter(f=>f.cat==="stub"),dc=all.filter(f=>f.cat!=="stub");$("stList").innerHTML=st.length?st.map(row).join(""):'<p class="muted small">No stubs added yet.</p>';$("dcList").innerHTML=dc.length?dc.map(row).join(""):'<p class="muted small">Nothing added yet.</p>'}
+async function addFile(inp,cat){const f=inp.files[0];inp.value="";if(!f)return;if(f.size>15e6){toast("That file is too big (15 MB max)");return}
+  const name=cat==="stub"?"Pay stub "+new Date().toLocaleDateString("en-CA",{month:"short",day:"numeric"}):f.name.replace(/\.[^.]+$/,"");
+  try{await fPut({id:"f"+Date.now(),cat,name,type:f.type,blob:f,at:Date.now()});toast("Saved on this phone");drawFiles()}catch(e){toast("Couldn't save the file")}}
+$("stIn").onchange=()=>addFile($("stIn"),"stub");$("dcIn").onchange=()=>addFile($("dcIn"),"doc");
+document.getElementById("v-pay").addEventListener("click",async ev=>{const v=ev.target.closest("[data-fv]"),d=ev.target.closest("[data-fd]");
+  if(v){const f=(await fAll()).find(x=>x.id===v.dataset.fv);if(f){const u=URL.createObjectURL(f.blob);const a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}}
+  if(d){await fDel(d.dataset.fd);drawFiles()}});
+/* time off */
+function drawTo(){const l=[...toList].sort((a,b)=>b.at-a.at);const col={pending:"var(--mute)",approved:"var(--go)",denied:"var(--red)"};
+  $("toList").innerHTML=l.length?l.map(r=>`<div class="pe"><b>${esc(r.kind)}</b> · ${esc(r.from)}${r.to!==r.from?" to "+esc(r.to):""} <span style="color:${col[r.status]||"inherit"};font-weight:700">· ${esc(r.status)}</span>${r.note?`<div class="small muted">${esc(r.note)}</div>`:""}</div>`).join(""):'<p class="muted small">No requests yet.</p>'}
+$("toNew").onclick=()=>{$("toFrom").value=$("toTo").value="";$("toNote").value="";$("dTo").showModal()};
+$("fTo").addEventListener("submit",async ev=>{if(ev.submitter?.value!=="ok")return;const r={id:"to"+Date.now(),from:$("toFrom").value,to:$("toTo").value||$("toFrom").value,kind:$("toKind").value,note:$("toNote").value.trim(),status:"pending",at:Date.now()};
+  if(r.to<r.from)[r.from,r.to]=[r.to,r.from];toList.push(r);drawTo();try{localStorage.setItem("pd_timeoff",JSON.stringify(toList))}catch(e){}
+  if(window.PDCLOUD){try{const {fs}=await PDCLOUD.ready;const u=await PDCLOUD.user();await fs.doc("users/"+u.uid+"/timeoff/"+r.id).set({...r,name:u.displayName||u.email});toast("Request sent")}catch(e){toast("Saved, will send when online")}}else toast("Saved on this phone")});
+try{toList=JSON.parse(localStorage.getItem("pd_timeoff")||"[]")}catch(e){}
+if(window.PDCLOUD){PDCLOUD.user().then(async u=>{const {fs}=await PDCLOUD.ready;
+  try{const s=await fs.doc("users/"+u.uid+"/private/pay").get();if(s.exists){Object.assign(pay,s.data());try{localStorage.setItem(PAYK,JSON.stringify(pay))}catch(e){}}else if(pay.rate)paySave()}catch(e){}
+  fs.collection("users/"+u.uid+"/timeoff").onSnapshot(sn=>{toList=sn.docs.map(d=>d.data());try{localStorage.setItem("pd_timeoff",JSON.stringify(toList))}catch(e){}drawTo()},()=>{});renderPay()})}
+async function adTimeOff(){const {fs}=await PDCLOUD.ready;try{const s=await fs.collectionGroup("timeoff").get();const l=s.docs.map(d=>({ref:d.ref,...d.data()})).sort((a,b)=>b.at-a.at).slice(0,30);adToRefs=l.map(x=>x.ref);
+  $("adTo").innerHTML=l.length?l.map((r,i)=>`<div class="pe"><b>${esc(r.name||"Driver")}</b> · ${esc(r.kind)} · ${esc(r.from)}${r.to!==r.from?" to "+esc(r.to):""} · <b>${esc(r.status)}</b>${r.note?`<div class="small muted">${esc(r.note)}</div>`:""}${r.status==="pending"?`<div class="row" style="margin-top:6px"><button class="btn y sm" data-ta="${i}" data-s="approved">Approve</button><button class="btn ghost sm" data-ta="${i}" data-s="denied">Deny</button></div>`:""}</div>`).join(""):'<p class="muted small">No requests.</p>'}catch(e){$("adTo").innerHTML='<p class="small muted">Couldn\'t load time off.</p>'}}
+let adToRefs=[];
+$("adTo").addEventListener("click",async ev=>{const b=ev.target.closest("[data-ta]");if(!b)return;try{await adToRefs[+b.dataset.ta].update({status:b.dataset.s,decidedAt:Date.now()});toast("Done");adTimeOff()}catch(e){toast("Couldn't update: "+e.message)}});
 /* ---------- connect capabilities ---------- */
 (async()=>{
   if(!window.claude?.use)return;

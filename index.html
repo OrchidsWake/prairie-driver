@@ -413,6 +413,7 @@ textarea{min-height:80px}
   <h3>Pay rates and pay period</h3><p class="small muted" style="margin:0">Only you can see these. Used to estimate your cheque.</p>
   <label for="pyRate">Hourly rate ($)</label><input id="pyRate" type="number" step="0.01" min="0" inputmode="decimal">
   <label for="pyOver">Different rates for some work (optional)</label><textarea id="pyOver" placeholder="One per line, pay code then rate, e.g.&#10;57 24.50&#10;122 18.00"></textarea>
+  <label for="pyDaily">Runs paid a set daily rate (optional)</label><textarea id="pyDaily" placeholder="One per line, run then daily rate, e.g.&#10;74 135.00"></textarea>
   <div class="grid2"><div><label for="pyStart">A pay period started on</label><input id="pyStart" type="date"></div><div><label for="pyLen">Paid every</label><select id="pyLen"><option value="14">2 weeks</option><option value="7">week</option></select></div></div>
   <label for="pyLag">Payday is this many days after the period ends</label><input id="pyLag" type="number" min="0" max="30" inputmode="numeric">
   <div class="row" style="margin-top:16px"><button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn y" value="ok">Save</button></div>
@@ -961,28 +962,31 @@ if(window.PDCLOUD){PDCLOUD.user().then(async u=>{const {fs}=await PDCLOUD.ready;
   try{await fs.collection("adminCheck").limit(1).get();$("adminCard").hidden=false;exFill();adLoad();adTimeOff()}catch(e){}})}
 /* ---------- Pay ---------- */
 {const a=$("ukgBtn"),ua=navigator.userAgent;if(/iPhone|iPad|iPod/.test(ua))a.href="https://apps.apple.com/ca/app/ukg-pro/id6445849909";else if(/Android/.test(ua))a.href="intent://#Intent;package=com.ukg.oneapp;S.browser_fallback_url="+encodeURIComponent("https://play.google.com/store/apps/details?id=com.ukg.oneapp")+";end";}
-const PAYK="pd_pay";let pay={rate:0,over:{},start:"",len:14,lag:5},pyOff=0,toList=[];
+const PAYK="pd_pay";let pay={rate:0,over:{},daily:{},start:"",len:14,lag:5},pyOff=0,toList=[];
 try{Object.assign(pay,JSON.parse(localStorage.getItem(PAYK)||"{}"))}catch(e){}
 const money=n=>"$"+(Math.round(n*100)/100).toLocaleString("en-CA",{minimumFractionDigits:2,maximumFractionDigits:2});
 const rateOf=c=>+(pay.over[c]??pay.rate)||0;
 function payPeriod(off){const len=+pay.len||14;let a=pay.start?new Date(pay.start+"T00:00"):weekStart(new Date());a=startOf(a);const now=startOf(new Date()).getTime();
   let k=Math.floor((now-a.getTime())/(len*864e5));const s=new Date(a);s.setDate(s.getDate()+(k+off)*len);const e=new Date(s);e.setDate(e.getDate()+len);return{s:s.getTime(),e:e.getTime(),len}}
 function payCalc(P){const by={};let ms=0;const add=(c,m)=>{by[c]=(by[c]||0)+m;ms+=m};
-  for(let d=P.s;d<P.e;d+=864e5){const r=dayRun(d);if(r.list.length)add("64",Math.max(r.tot,r.base));
+  let dly=0,dlyDays=0;const D=pay.daily||{};
+  for(let d=P.s;d<P.e;d+=864e5){const r=dayRun(d);const dr=[...new Set(r.list.map(e=>e.route).filter(x=>x&&D[x]!=null))];
+    if(dr.length){dr.forEach(x=>dly+=+D[x]||0);dlyDays++;const rest=r.list.filter(e=>!(e.route&&D[e.route]!=null)&&e.type!=="pre");rest.forEach(e=>add("64",dur(e)))}
+    else if(r.list.length)add("64",Math.max(r.tot,r.base));
     entries.filter(e=>isEntry(e)&&e.start>=d&&e.start<d+864e5&&codeOf(e)!=="64").forEach(e=>add(codeOf(e)||"?",dur(e)))}
-  let g=0;for(const [c,m] of Object.entries(by))g+=m/36e5*rateOf(c);return{by,ms,g}}
+  let g=dly;for(const [c,m] of Object.entries(by))g+=m/36e5*rateOf(c);return{by,ms,g,dly,dlyDays}}
 function renderPay(){const P=payPeriod(pyOff),last=new Date(P.e-864e5),pd=new Date(P.e);pd.setDate(pd.getDate()+(+pay.lag||0)-1);
   const f=d=>new Date(d).toLocaleDateString("en-CA",{month:"short",day:"numeric"});
   $("pyLbl").textContent=f(P.s)+" – "+f(last)+(pyOff===0?" (now)":"");const c=payCalc(P);
-  $("pyGross").textContent=pay.rate?money(c.g):"Set your rate";$("pyHrs").textContent=hrs(c.ms)+" paid hours";$("pyDay").textContent=pay.start?"Payday about "+pd.toLocaleDateString("en-CA",{weekday:"short",month:"short",day:"numeric"}):"Set your pay period to see paydays";
+  $("pyGross").textContent=(pay.rate||c.dly)?money(c.g):"Set your rate";$("pyHrs").textContent=hrs(c.ms)+" paid hours";$("pyDay").textContent=pay.start?"Payday about "+pd.toLocaleDateString("en-CA",{weekday:"short",month:"short",day:"numeric"}):"Set your pay period to see paydays";
   const rows=Object.entries(c.by).sort((a,b)=>b[1]-a[1]);
-  $("pyBy").innerHTML=rows.length?rows.map(([k,m])=>`<div class="row" style="justify-content:space-between;padding:4px 0;border-top:1px solid var(--line)"><span>${esc(k==="64"?"64 School run (incl. base)":(codeTxt?codeTxt(k):k))}</span><b>${hrs(m)} h${pay.rate?" · "+money(m/36e5*rateOf(k)):""}</b></div>`).join(""):'<p class="muted small">No work logged in this period yet.</p>';
+  $("pyBy").innerHTML=rows.length?rows.map(([k,m])=>`<div class="row" style="justify-content:space-between;padding:4px 0;border-top:1px solid var(--line)"><span>${esc(k==="64"?"64 School run (incl. base)":(codeTxt?codeTxt(k):k))}</span><b>${hrs(m)} h${pay.rate?" · "+money(m/36e5*rateOf(k)):""}</b></div>`).join("")+(c.dly?`<div class="row" style="justify-content:space-between;padding:4px 0;border-top:1px solid var(--line)"><span>Daily rate runs (${c.dlyDays} day${c.dlyDays===1?"":"s"})</span><b>${money(c.dly)}</b></div>`:""):(c.dly?`<div class="row" style="justify-content:space-between;padding:4px 0"><span>Daily rate runs (${c.dlyDays} day${c.dlyDays===1?"":"s"})</span><b>${money(c.dly)}</b></div>`:'<p class="muted small">No work logged in this period yet.</p>');
   $("pyNote").textContent="School run days count your "+(cfg.base||4)+" hour base plus pre-trip, or your actual time if longer. An estimate only: check it against your stub.";
   drawFiles();drawTo()}
 $("pyPrev").onclick=()=>{pyOff--;renderPay()};$("pyNext").onclick=()=>{if(pyOff<0){pyOff++;renderPay()}};
-$("pySet").onclick=()=>{$("pyRate").value=pay.rate||"";$("pyOver").value=Object.entries(pay.over).map(([c,r])=>c+" "+r).join("\n");$("pyStart").value=pay.start||"";$("pyLen").value=String(pay.len||14);$("pyLag").value=pay.lag??5;$("dPay").showModal()};
+$("pySet").onclick=()=>{$("pyRate").value=pay.rate||"";$("pyOver").value=Object.entries(pay.over).map(([c,r])=>c+" "+r).join("\n");$("pyDaily").value=Object.entries(pay.daily||{}).map(([r,v])=>r+" "+v).join("\n");$("pyStart").value=pay.start||"";$("pyLen").value=String(pay.len||14);$("pyLag").value=pay.lag??5;$("dPay").showModal()};
 async function paySave(){try{localStorage.setItem(PAYK,JSON.stringify(pay))}catch(e){}if(window.PDCLOUD){try{const {fs}=await PDCLOUD.ready;const u=await PDCLOUD.user();await fs.doc("users/"+u.uid+"/private/pay").set(pay)}catch(e){}}}
-$("fPay").addEventListener("submit",ev=>{if(ev.submitter?.value!=="ok")return;pay.rate=+$("pyRate").value||0;pay.over={};$("pyOver").value.split("\n").forEach(l=>{const m=l.trim().match(/^(\d+)\D+([\d.]+)/);if(m)pay.over[m[1]]=+m[2]});pay.start=$("pyStart").value;pay.len=+$("pyLen").value;pay.lag=+$("pyLag").value||0;paySave();renderPay();toast("Saved")});
+$("fPay").addEventListener("submit",ev=>{if(ev.submitter?.value!=="ok")return;pay.rate=+$("pyRate").value||0;pay.over={};$("pyOver").value.split("\n").forEach(l=>{const m=l.trim().match(/^(\d+)\D+([\d.]+)/);if(m)pay.over[m[1]]=+m[2]});pay.daily={};$("pyDaily").value.split("\n").forEach(l=>{const m=l.trim().match(/^([A-Za-z0-9]+)\s+\$?([\d.]+)/);if(m)pay.daily[m[1].toUpperCase()]=+m[2]});pay.start=$("pyStart").value;pay.len=+$("pyLen").value;pay.lag=+$("pyLag").value||0;paySave();renderPay();toast("Saved")});
 /* stubs + documents: IndexedDB on this phone */
 const IDB=()=>new Promise((ok,no)=>{const r=indexedDB.open("pd_files",1);r.onupgradeneeded=()=>r.result.createObjectStore("f",{keyPath:"id"});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 async function fAll(){try{const d=await IDB();return await new Promise(ok=>{const q=d.transaction("f").objectStore("f").getAll();q.onsuccess=()=>ok(q.result||[]);q.onerror=()=>ok([])})}catch(e){return[]}}

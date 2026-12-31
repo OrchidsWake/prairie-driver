@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <meta name="description" content="A phone app for school bus drivers. Clock in and out by kind of work, keep a timesheet with odometer readings, pull up turn by turn directions for a run and have them read aloud, turn a pasted or uploaded route into Google Maps navigation links with every stop pinned, and read news and training posts. Looks like a bold yellow and charcoal mobile app with a bottom tab bar.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#f4f2ec,#121417);--card:light-dark(#ffffff,#1d2025);--ink:light-dark(#16181b,#f1efe9);--mute:light-dark(#5d6168,#a3a7ad);
@@ -192,10 +192,60 @@ html[data-skin=night]{color-scheme:dark;--bg:#0c0f14;--card:#151a21;--ink:#eef0f
 html[data-skin=night] header{background:#05070a;color:#ffb000;border-bottom:1px solid #252b34}html[data-skin=night] .beta{background:#ffb000;color:#121212}html[data-skin=night] .whob{color:#ffb000}
 html[data-skin=night] .card{border-radius:18px}html[data-skin=night] .btn{min-height:60px;font-size:20px}html[data-skin=night] .st{min-height:104px;font-size:28px}
 html[data-skin=night] .tabs{background:#05070a;border-top:1px solid #252b34}
+/* ---- app look (Prairie style): feels like a phone app, not a web page ---- */
+html:is([data-skin=prairie],[data-skin=prairie-dark]){--bg:#f5f5f7;--card:#fff;--soft:#f0eeec;--acc:#c8102e;--accSoft:#fbe9ec}
+html[data-skin=prairie-dark]{--bg:#0e0f12;--card:#1a1b1f;--soft:#24252a;--acc:#ff4d63;--accSoft:#3a1a20}
+html:is([data-skin=prairie],[data-skin=prairie-dark]) body{font-family:"DM Sans",Inter,system-ui,sans-serif;font-size:16px;background:var(--bg)}
+html:is([data-skin=prairie],[data-skin=prairie-dark]) :is(h1,h2,h3,.big,.timer,.stat b,.st,.nv-tx b,.nv-tx span,.nv-stop b,.run b,.prompt b,.drive .say,.drive .n){font-family:"DM Sans",Inter,system-ui,sans-serif;letter-spacing:-.025em}
+html:is([data-skin=prairie],[data-skin=prairie-dark]) header{background:var(--bg);color:var(--ink);border:0;padding:22px 20px 6px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;position:sticky;top:0;z-index:4;padding-top:max(22px,env(safe-area-inset-top))}
+html:is([data-skin=prairie],[data-skin=prairie-dark]) header h1{font-size:28px;font-weight:700;line-height:1.1}
+html:is([data-skin=prairie],[data-skin=prairie-dark]) header h1 .co,html:is([data-skin=prairie],[data-skin=prairie-dark]) header h1 .beta{display:none!important}
+html:is([data-skin=prairie],[data-skin=prairie-dark]) #hdSub{display:block;font-size:14px;color:var(--mute);font-weight:500;margin-top:4px;letter-spacing:0}
+html:is([data-skin=prairie],[data-skin=prairie-dark]) .who .whob{width:44px;height:44px;border-radius:50%;background:var(--accSoft);color:var(--acc);font-weight:700;font-size:16px;text-decoration:none;padding:0}
+html:is([data-skin=prairie],[data-skin=prairie-dark]) main{padding:8px 16px 24px}
+html:is([data-skin=prairie],[data-skin=prairie-dark]) h2{font-size:22px;font-weight:700;margin:22px 4px 10px}
+html:is([data-skin=prairie],[data-skin=prairie-dark]) .card{border:0;border-radius:22px;box-shadow:none;padding:18px}
+html:is([data-skin=prairie],[data-skin=prairie-dark]) .card h3{font-size:18px;font-weight:700}
+html:is([data-skin=prairie],[data-skin=prairie-dark]) .clock{background:linear-gradient(160deg,#1d1e22,#2a2b31);border-radius:26px;padding:22px}
+html[data-skin=prairie-dark] .clock{background:linear-gradient(160deg,#1f2025,#15161a)}
+html:is([data-skin=prairie],[data-skin=prairie-dark]) .clock .timer{font-size:64px;font-weight:700;letter-spacing:-.04em}
+html:is([data-skin=prairie],[data-skin=prairie-dark]) .status3{gap:8px}
+html:is([data-skin=prairie],[data-skin=prairie-dark]) .st{border-radius:18px;font-size:19px;font-weight:700;min-height:78px;border-width:2px}
+html:is([data-skin=prairie],[data-skin=prairie-dark]) .st small{font-family:"DM Sans",sans-serif}
+html:is([data-skin=prairie],[data-skin=prairie-dark]) .st.off{background:#3a3b41}html:is([data-skin=prairie],[data-skin=prairie-dark]) .st.on{background:#2f5aa0}html:is([data-skin=prairie],[data-skin=prairie-dark]) .st.dr{background:var(--acc);color:#fff}
+html:is([data-skin=prairie],[data-skin=prairie-dark]) .st[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 4px #ffffff22}
+html:is([data-skin=prairie],[data-skin=prairie-dark]) .prompt{background:var(--accSoft);color:var(--ink);border-radius:18px}html:is([data-skin=prairie],[data-skin=prairie-dark]) .prompt b{font-size:20px}
+html:is([data-skin=prairie],[data-skin=prairie-dark]) .prompt .btn{background:var(--acc);color:#fff}
+html:is([data-skin=prairie],[data-skin=prairie-dark]) .stats{gap:8px}html:is([data-skin=prairie],[data-skin=prairie-dark]) .stat{border:0;border-radius:20px;padding:14px}html:is([data-skin=prairie],[data-skin=prairie-dark]) .stat b{font-size:26px;font-weight:700}html:is([data-skin=prairie],[data-skin=prairie-dark]) .stat span{color:var(--mute);font-size:13px}
+html:is([data-skin=prairie],[data-skin=prairie-dark]) .btn{border-radius:999px;font-size:16px;font-weight:600;min-height:52px}
+html:is([data-skin=prairie],[data-skin=prairie-dark]) .btn.y{background:var(--acc);color:#fff}html:is([data-skin=prairie],[data-skin=prairie-dark]) .btn.dark{background:var(--ink);color:var(--bg)}
+html:is([data-skin=prairie],[data-skin=prairie-dark]) .btn.ghost{background:var(--soft);border:0;color:var(--ink)}
+html:is([data-skin=prairie],[data-skin=prairie-dark]) .btn.sm{min-height:40px;font-size:14px;padding:6px 14px}
+html:is([data-skin=prairie],[data-skin=prairie-dark]) .pager button{border:0;background:var(--card);border-radius:50%}
+html:is([data-skin=prairie],[data-skin=prairie-dark]) .seg{background:var(--soft);border:0;border-radius:999px;padding:4px}html:is([data-skin=prairie],[data-skin=prairie-dark]) .seg button{background:transparent;border-radius:999px}html:is([data-skin=prairie],[data-skin=prairie-dark]) .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
+html:is([data-skin=prairie],[data-skin=prairie-dark]) .run{border:0;border-radius:22px;background:var(--card)}html:is([data-skin=prairie],[data-skin=prairie-dark]) .run b{font-size:30px;font-weight:700;color:var(--acc)}
+html:is([data-skin=prairie],[data-skin=prairie-dark]) input,html:is([data-skin=prairie],[data-skin=prairie-dark]) select,html:is([data-skin=prairie],[data-skin=prairie-dark]) textarea{border:0;background:var(--soft);border-radius:14px}
+html:is([data-skin=prairie],[data-skin=prairie-dark]) .gmq,html:is([data-skin=prairie],[data-skin=prairie-dark]) .pe{border-color:var(--soft)}
+html:is([data-skin=prairie],[data-skin=prairie-dark]) .bytype i{background:var(--acc);border-radius:999px}
+html:is([data-skin=prairie],[data-skin=prairie-dark]) .pill{background:var(--accSoft);color:var(--acc)}
+html:is([data-skin=prairie],[data-skin=prairie-dark]) .tabs{background:var(--card);border-top:0;box-shadow:0 -1px 0 #0000000f;padding-top:6px}
+html:is([data-skin=prairie],[data-skin=prairie-dark]) .tabs button{color:var(--mute);font-size:12px;font-weight:600;gap:4px;min-height:64px}
+html:is([data-skin=prairie],[data-skin=prairie-dark]) .tabs button svg{width:56px;height:30px;padding:4px 16px;border-radius:999px;transition:background .2s}
+html:is([data-skin=prairie],[data-skin=prairie-dark]) .tabs button[aria-current=page]{color:var(--ink)}html:is([data-skin=prairie],[data-skin=prairie-dark]) .tabs button[aria-current=page] svg{background:var(--accSoft);color:var(--acc)}
+html:is([data-skin=prairie],[data-skin=prairie-dark]) dialog{margin:auto auto 0;width:100%;max-width:640px;border-radius:28px 28px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+html:is([data-skin=prairie],[data-skin=prairie-dark]) dialog[open]{animation:sheet .25s ease-out}
+html:is([data-skin=prairie],[data-skin=prairie-dark]) dialog form{padding:22px 20px 26px}html:is([data-skin=prairie],[data-skin=prairie-dark]) dialog form::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:-8px auto 14px}
+@keyframes sheet{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+html:is([data-skin=prairie],[data-skin=prairie-dark]) .view.on{animation:viewin .22s ease-out}
+@keyframes viewin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){html:is([data-skin=prairie],[data-skin=prairie-dark]) .view.on,html:is([data-skin=prairie],[data-skin=prairie-dark]) dialog[open]{animation:none}}
+html:is([data-skin=prairie],[data-skin=prairie-dark]) .toast{border-radius:999px;padding:12px 20px}
+html:is([data-skin=prairie],[data-skin=prairie-dark]) #signin{background:var(--bg)}html:is([data-skin=prairie],[data-skin=prairie-dark]) #signin form{border-radius:28px;box-shadow:0 10px 40px #0000001a}html:is([data-skin=prairie],[data-skin=prairie-dark]) #signin h2{color:var(--acc)}
+.lastmin{border:3px solid var(--y)}html:is([data-skin=prairie],[data-skin=prairie-dark]) .lastmin{border:0;background:var(--accSoft)}
 </style>
 </head>
 <body>
-<header><h1><span class="co" id="coName">Prairie</span> Driver <span class="beta">BETA</span></h1><div class="who" id="who"></div></header>
+<header><h1><span id="hdTitle"></span><span class="co" id="coName">Prairie</span><span class="co"> Driver </span><span class="beta">BETA</span><span id="hdSub" hidden></span></h1><div class="who" id="who"></div></header>
 <main>
 <section class="view on" id="v-clock">
   <div class="card clock" id="clockCard">
@@ -244,9 +294,9 @@ html[data-skin=night] .tabs{background:#05070a;border-top:1px solid #252b34}
 
 <section class="view" id="v-runs">
   <div id="runPick">
-    <div class="card gm" style="border:3px solid var(--y)"><h3 style="font-size:26px">Got a route last minute?</h3>
+    <div class="card gm lastmin"><h3 style="font-size:24px">Got a route last minute?</h3>
       <p class="small muted" style="margin:4px 0 10px">Paste the email or add the route PDF. Every stop gets pinned and the app talks you through it, no stop limit.</p>
-      <button class="btn y" id="gmNew" style="width:100%">Route → Google Maps</button>
+      <button class="btn y" id="gmNew" style="width:100%">Add a route</button>
       <div id="gmSaved" style="margin-top:8px"></div></div>
     <div class="card" id="runsFile"><h3>Your runs</h3>
       <p class="small muted" style="margin:4px 0 8px" id="rfTxt"></p>
@@ -1059,10 +1109,19 @@ $("exGo").onclick=async()=>{const st=$("exSt");st.textContent="Gathering entries
 /* look + company (kept on this phone) */
 let look={style:"",mode:"",co:"Prairie"};try{Object.assign(look,JSON.parse(localStorage.getItem("pd_look")||"{}"))}catch(e){}
 if(!look.style){look.style=look.skin==="classic"?"classic":"prairie";look.mode=look.skin==="night"?"dark":"auto"}
-function applyLook(){const dk=pdSkin(look);$("coName").textContent=look.co;document.title=look.co+" Driver";$("stSkin").value=look.style;$("stMode").value=look.mode||"auto";$("stCo").value=look.co;
+function applyLook(){const dk=pdSkin(look);$("coName").textContent=look.co;document.title=look.co+" Driver";try{hdSet()}catch(e){}$("stSkin").value=look.style;$("stMode").value=look.mode||"auto";$("stCo").value=look.co;
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dk?"#0f1013":look.style==="classic"?"#f5b800":"#ffffff"}
-applyLook();try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",applyLook)}catch(e){}
+applyLook();setTimeout(()=>{try{hdSet()}catch(e){}},0);try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",applyLook)}catch(e){}
 $("stSkin").onchange=$("stMode").onchange=$("stCo").onchange=()=>{look.style=$("stSkin").value;look.mode=$("stMode").value;look.co=$("stCo").value;delete look.skin;try{localStorage.setItem("pd_look",JSON.stringify(look))}catch(e){}applyLook()};
+/* app header: greeting on the clock screen, screen name elsewhere */
+let hdName="";
+function hdSet(v){const app=/prairie/.test(document.documentElement.dataset.skin||"");$("hdTitle").hidden=!app;$("hdSub").hidden=!app;if(!app)return;
+  v=v||(document.querySelector(".view.on")?.id||"v-clock").slice(2);const h=new Date().getHours(),g=h<12?"Good morning":h<17?"Good afternoon":"Good evening";
+  const T={clock:g+(hdName?", "+hdName:""),sheet:"Timesheet",runs:"Runs",pay:"Pay",board:"News and training"};$("hdTitle").textContent=T[v]||"";
+  $("hdSub").textContent=v==="clock"?(look.co==="Pacific Western"?"Pacific Western":look.co+(look.co==="Prairie"?" Bus Lines":""))+" · Bus driver":""}
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>hdSet(b.dataset.v)));
+window.PDCLOUD?.user().then(u=>{hdName=(u.displayName||"").split(" ")[0];hdSet();const w=document.querySelector(".whob");if(w&&/prairie/.test(document.documentElement.dataset.skin)){const n=(u.displayName||u.email||"?").trim();w.textContent=n.split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase();w.title="Signed in as "+n+". Tap to sign out."}});
+hdSet();
 /* ---------- connect capabilities ---------- */
 (async()=>{
   if(!window.claude?.use)return;

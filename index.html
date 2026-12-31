@@ -157,6 +157,7 @@ textarea{min-height:80px}
 .nv-tx b{display:block;font-family:"Barlow Condensed";font-size:34px;line-height:1}
 .nv-tx span{font-family:"Barlow Condensed";font-size:24px;font-weight:700;line-height:1.1}
 #nvMap{flex:1;min-height:0}
+#nav.dark .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6)}#nav.dark #nvMap{background:#111}#nav.dark .nv-top{background:#14532d}
 .nv-stop{background:var(--y);color:var(--yink);padding:8px 14px}
 .nv-stop b{font-family:"Barlow Condensed";font-size:24px;margin-right:8px}
 .nv-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;background:#0b0c0e;padding:8px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
@@ -179,6 +180,14 @@ html[data-skin=prairie] .card{border-radius:18px;box-shadow:0 1px 2px #0000000d,
 html[data-skin=prairie] .st.dr{background:#c8102e;color:#fff}html[data-skin=prairie] .st.on{background:#2b4c7e}
 html[data-skin=prairie] .tabs{background:#fff;border-top:1px solid #e6e4e0}html[data-skin=prairie] .tabs button{color:#8a8a90}html[data-skin=prairie] .tabs button[aria-current=page]{color:#c8102e}
 html[data-skin=prairie] .clock .timer{font-weight:800}
+html[data-skin=prairie-dark]{color-scheme:dark;--bg:#0f1013;--card:#1a1b20;--ink:#f1f1f3;--mute:#a3a3ab;--line:#2b2c32;--y:#e32b42;--yink:#fff;--char:#050506;--red:#ff6b6b}
+html[data-skin=prairie-dark] body{font-family:Inter,system-ui,sans-serif}
+html[data-skin=prairie-dark] :is(h1,h2,h3,.big,.timer,.stat b,.st,.nv-tx b,.nv-tx span,.nv-stop b,.run b,.prompt b,.drive .say,.drive .n){font-family:Inter,system-ui,sans-serif;letter-spacing:-.02em}
+html[data-skin=prairie-dark] header{background:#0f1013;color:#f1f1f3;border-bottom:4px solid #e32b42}html[data-skin=prairie-dark] header h1{font-weight:800;font-size:24px}html[data-skin=prairie-dark] header h1 .co{color:#ff4058}
+html[data-skin=prairie-dark] .beta{background:#e32b42;color:#fff}html[data-skin=prairie-dark] .whob{color:#f1f1f3}html[data-skin=prairie-dark] .card{border-radius:18px}
+html[data-skin=prairie-dark] .st.dr{background:#e32b42;color:#fff}html[data-skin=prairie-dark] .st.on{background:#2b4c7e}
+html[data-skin=prairie-dark] .tabs{background:#0f1013;border-top:1px solid #2b2c32}html[data-skin=prairie-dark] .tabs button[aria-current=page]{color:#ff4058}
+html[data-skin=classic][data-mode=light]{color-scheme:light}html[data-skin=classic][data-mode=dark]{color-scheme:dark}
 html[data-skin=night]{color-scheme:dark;--bg:#0c0f14;--card:#151a21;--ink:#eef0f3;--mute:#9aa1ab;--line:#252b34;--y:#ffb000;--yink:#121212;--char:#05070a;--red:#ff6b5c;--go:#4fd18b}
 html[data-skin=night] header{background:#05070a;color:#ffb000;border-bottom:1px solid #252b34}html[data-skin=night] .beta{background:#ffb000;color:#121212}html[data-skin=night] .whob{color:#ffb000}
 html[data-skin=night] .card{border-radius:18px}html[data-skin=night] .btn{min-height:60px;font-size:20px}html[data-skin=night] .st{min-height:104px;font-size:28px}
@@ -364,8 +373,9 @@ html[data-skin=night] .tabs{background:#05070a;border-top:1px solid #252b34}
   <h3>Settings</h3>
   <p class="muted small" style="margin:0">This fills in automatically when you sign on. Spare drivers can leave it blank.</p>
   <label for="stRoute">Regular run</label><select id="stRoute"></select>
-  <div class="grid2"><div><label for="stSkin">App look</label><select id="stSkin"><option value="prairie">Prairie (red and white)</option><option value="night">Night shift (dark)</option><option value="classic">School bus (yellow)</option></select></div>
-  <div><label for="stCo">Company</label><select id="stCo"><option>Prairie</option><option>Southland</option><option>Cold Lake</option><option>McCluskey</option><option>Montgomery</option><option>Pacific Western</option></select></div></div>
+  <div class="grid2"><div><label for="stSkin">App look</label><select id="stSkin"><option value="prairie">Prairie red</option><option value="classic">School bus yellow</option></select></div>
+  <div><label for="stMode">Light or dark</label><select id="stMode"><option value="auto">Match my phone</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div>
+  <label for="stCo">Company</label><select id="stCo"><option>Prairie</option><option>Southland</option><option>Cold Lake</option><option>McCluskey</option><option>Montgomery</option><option>Pacific Western</option></select>
   <label for="stBus">Regular bus #</label><input id="stBus" inputmode="numeric" autocomplete="off">
   <label for="stLoc">Location (for the timesheet)</label><select id="stLoc"></select>
   <label for="stBase">School run base pay (hours per day)</label><input id="stBase" type="number" min="0" max="12" step="0.25" inputmode="decimal">
@@ -458,7 +468,7 @@ html[data-skin=night] .tabs{background:#05070a;border-top:1px solid #252b34}
 </div>
 <div class="toast" id="toast" role="status"></div>
 
-<script>try{const L=JSON.parse(localStorage.getItem("pd_look")||"{}");document.documentElement.dataset.skin=L.skin||"prairie"}catch(e){document.documentElement.dataset.skin="prairie"}</script>
+<script>window.pdSkin=L=>{const st=L.style||(L.skin==="classic"?"classic":"prairie"),md=L.mode||(L.skin==="night"?"dark":"auto");const dk=md==="dark"||(md==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);const h=document.documentElement;h.dataset.skin=st==="prairie"?(dk?"prairie-dark":"prairie"):"classic";h.dataset.mode=dk?"dark":"light";return dk};try{pdSkin(JSON.parse(localStorage.getItem("pd_look")||"{}"))}catch(e){pdSkin({})}</script>
 <script src="config.js"></script>
 <script src="cloud.js"></script>
 <script src="runs.js"></script>
@@ -1047,11 +1057,12 @@ $("exGo").onclick=async()=>{const st=$("exSt");st.textContent="Gathering entries
   const blob=new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="Payroll_"+ymd(new Date(P.s))+"_to_"+ymd(new Date(P.e-864e5))+".csv";document.body.appendChild(a);a.click();a.remove();
   st.textContent=n+" lines from "+Object.keys(by).length+" driver"+(Object.keys(by).length===1?"":"s")+". Opens in Excel."}catch(e){st.textContent="Couldn't export: "+e.message}};
 /* look + company (kept on this phone) */
-let look={skin:"prairie",co:"Prairie"};try{Object.assign(look,JSON.parse(localStorage.getItem("pd_look")||"{}"))}catch(e){}
-function applyLook(){document.documentElement.dataset.skin=look.skin;$("coName").textContent=look.co;document.title=look.co+" Driver";$("stSkin").value=look.skin;$("stCo").value=look.co;
-  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=look.skin==="night"?"#05070a":look.skin==="classic"?"#f5b800":"#ffffff"}
-applyLook();
-$("stSkin").onchange=$("stCo").onchange=()=>{look.skin=$("stSkin").value;look.co=$("stCo").value;try{localStorage.setItem("pd_look",JSON.stringify(look))}catch(e){}applyLook()};
+let look={style:"",mode:"",co:"Prairie"};try{Object.assign(look,JSON.parse(localStorage.getItem("pd_look")||"{}"))}catch(e){}
+if(!look.style){look.style=look.skin==="classic"?"classic":"prairie";look.mode=look.skin==="night"?"dark":"auto"}
+function applyLook(){const dk=pdSkin(look);$("coName").textContent=look.co;document.title=look.co+" Driver";$("stSkin").value=look.style;$("stMode").value=look.mode||"auto";$("stCo").value=look.co;
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dk?"#0f1013":look.style==="classic"?"#f5b800":"#ffffff"}
+applyLook();try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",applyLook)}catch(e){}
+$("stSkin").onchange=$("stMode").onchange=$("stCo").onchange=()=>{look.style=$("stSkin").value;look.mode=$("stMode").value;look.co=$("stCo").value;delete look.skin;try{localStorage.setItem("pd_look",JSON.stringify(look))}catch(e){}applyLook()};
 /* ---------- connect capabilities ---------- */
 (async()=>{
   if(!window.claude?.use)return;

@@ -123,13 +123,22 @@ async function joinFrom(p,quiet){if(!navigator.onLine){$("nvIns").textContent="O
     pl=build(legs,[]);rejoin=target;lastD=0;offN=0;draw();const m=nextMan();if(m&&!quiet)speak(m.d>80?"In "+sayDist(m.d)+", "+lc(instr(m)):instr(m));setBanner()}
   catch(e){$("nvIns").textContent="Couldn't get directions back. Head back to the blue line."}routing=false}
 
+
+/* ---- dark map at night or in dark mode ---- */
+function sunUp(lat,lng,d){d=d||new Date();const rad=Math.PI/180,J=d/864e5+2440587.5-2451545,M=(357.5291+0.98560028*J)%360,C=1.9148*Math.sin(M*rad)+0.02*Math.sin(2*M*rad),L=(M+C+282.9372)%360,
+  dec=Math.asin(Math.sin(L*rad)*Math.sin(23.44*rad)),ra=Math.atan2(Math.sin(L*rad)*Math.cos(23.44*rad),Math.cos(L*rad)),st=(280.16+360.9856235*J+lng)*rad,H=st-ra,
+  alt=Math.asin(Math.sin(lat*rad)*Math.sin(dec)+Math.cos(lat*rad)*Math.cos(dec)*Math.cos(H));return alt/rad>-0.83}
+function mapDark(p){const m=document.documentElement.dataset.mode;let L={};try{L=JSON.parse(localStorage.getItem("pd_look")||"{}")}catch(e){}
+  if(L.mode==="light")return false;if(L.mode==="dark")return true;if(m==="dark")return true;const q=p||lastFix;return q?!sunUp(q[0],q[1]):false}
+function setMapDark(){const n=$("nav");if(n)n.classList.toggle("dark",mapDark())}
+setInterval(()=>{if(NAV.active)setMapDark()},60000);
 NAV.sayName=sayName;NAV.build=build;NAV.osrm=osrm;
 NAV.start=async function(opt){ // opt:{title, legs?, waypoints?:[[lat,lng]], stops:[{lat,lng,label,time}], simulate?}
   ui();NAV.log=[];NAV.fin=0;NAV.started=false;NAV.joining=0;title=opt.title||"";$("nav").classList.add("on");$("nvIns").textContent="Getting the route…";$("nvDist").textContent="";
   let legs=opt.legs;
   if(!legs||!legs.length){const pts=(opt.waypoints||opt.stops.map(s=>[s.lat,s.lng]));try{legs=await osrm(pts)}catch(e){$("nvIns").textContent="Couldn't get a route: "+e.message+". Check your internet.";return false}}
   main=build(legs,opt.stops,opt.ref);pl=main;lastD=0;mainD=0;offN=0;rejoin=null;follow=true;$("nvView").textContent="Whole route";NAV.active=true;NAV.plan=main;
-  setTimeout(()=>{draw();map&&map.invalidateSize()},50);setBanner();
+  setTimeout(()=>{draw();map&&map.invalidateSize()},50);setMapDark();setBanner();
   try{lock=await navigator.wakeLock?.request("screen")}catch(e){}
   speak("Starting "+(title||"the route")+". "+main.stops.length+" stops.");
   if(opt.simulate){let d=0;const sp=opt.speed||12;sim=setInterval(()=>{d+=sp;if(d>main.total+40){clearInterval(sim);sim=null;return}const q=main.at(Math.min(d,main.total));fix(q[0],q[1],5)},opt.tick||1000)}

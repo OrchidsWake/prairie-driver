@@ -261,6 +261,12 @@ html .status-on .dot{background:#3fcf7a;box-shadow:0 0 0 4px #3fcf7a33}html .sta
 .bn{border-top:1px solid var(--line);padding:10px 0;display:flex;gap:10px;align-items:center;cursor:pointer}.bn div{flex:1}.bn b{display:block}
 .bntag{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px;background:#f5b80033;color:inherit}.bntag.oos{background:#c62d1f;color:#fff}.bntag.fix{background:#1f8a4c33}
 .bnwarn{margin:6px 0 0;padding:8px 10px;border-radius:10px;background:#f5b80026;font-size:13.5px}
+.fluchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.fluchips label{display:flex;align-items:center;gap:6px;background:var(--soft);border-radius:99px;padding:6px 12px;margin:0;font-weight:500;font-size:14px}
+.fluchips input{width:18px;height:18px;min-height:0;accent-color:var(--acc,#f5b800)}
+.unbox{margin-top:12px;background:var(--soft);border-radius:14px;padding:12px}.unbox h4{margin:0 0 4px;font-size:15px}.unshop{background:#c62d1f;color:#fff;border-radius:12px;padding:10px 12px;font-weight:700;margin-top:10px}
+.unbox .btn.ghost{background:var(--card)!important}.unlog{font-size:13.5px;padding:5px 0;border-top:1px solid var(--line)}
+.shu{display:grid;grid-template-columns:70px 1fr auto;gap:10px;align-items:center;border-top:1px solid var(--line);padding:10px 0;cursor:pointer}.shu b.u{font-size:20px}
+.shu .s{font-size:12.5px;color:var(--mute)}.shdv{border-top:1px solid var(--line);padding:8px 0;font-size:14px}
 </style>
 </head>
 <body>
@@ -279,9 +285,9 @@ html .status-on .dot{background:#3fcf7a;box-shadow:0 0 0 4px #3fcf7a33}html .sta
     <div class="stat"><b id="sWeek">0.00</b><span>hours this week</span></div>
     <div class="stat"><b id="sKm">0</b><span>km this week</span></div>
   </div>
-  <div class="card" id="bnCard"><div class="row" style="align-items:center"><div style="flex:1"><h3 style="margin:0">Bus notes</h3><p class="small muted" style="margin:4px 0 0">Defect reports (DVCRs) on file for a bus</p></div><button class="btn y sm" id="dvNew" style="flex:0 0 auto">New DVCR</button></div>
+  <div class="card" id="bnCard"><div class="row" style="align-items:center"><div style="flex:1"><h3 style="margin:0">Unit notes</h3><p class="small muted" style="margin:4px 0 0">Shop schedule, fluids and DVCRs for a bus</p></div><button class="btn y sm" id="dvNew" style="flex:0 0 auto">New DVCR</button></div>
     <div class="row" style="gap:8px;margin-top:10px"><input id="bnBus" inputmode="numeric" placeholder="Unit #" autocomplete="off" style="flex:1"><button type="button" class="btn ghost sm" id="bnGo" style="flex:0 0 auto">Look up</button></div>
-    <div id="bnList"></div></div>
+    <div id="unMaint"></div><div id="bnList"></div></div>
   <div class="card" id="baseCard"><div class="row" style="align-items:baseline"><h3 style="flex:1 1 auto">School run today</h3><b id="baseNum" class="big" style="flex:0 0 auto;font-size:26px"></b></div>
     <div style="height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin:8px 0 6px;display:flex"><i id="baseBar" style="background:var(--y);display:block"></i><i id="otBar" style="background:var(--red);display:block"></i></div>
     <p class="small muted" id="baseTxt" style="margin:0"></p></div>
@@ -307,6 +313,9 @@ html .status-on .dot{background:#3fcf7a;box-shadow:0 0 0 4px #3fcf7a33}html .sta
   <div class="card"><h3>By pay code</h3><div class="bytype" id="byType"></div></div>
   <div class="card"><h3>Ready for the portal</h3><p class="small muted" style="margin:4px 0 8px">Only what you have to log: school run time past your base (worked out for you) and any other work. Laid out like the Timesheet Entry form. Copy a day, put it in, then tick Entered.</p><div id="portal"></div></div>
   <div class="card"><h3>Every entry</h3><div id="sheetDays"></div></div>
+  <div class="card" id="shopCard" hidden><div class="row" style="align-items:baseline"><h3 style="flex:1 1 auto">Shop view · fleet</h3><button class="btn ghost sm" id="shRef" style="flex:0 0 auto">Refresh</button></div>
+    <p class="small muted" style="margin:4px 0 8px">Every unit drivers have reported on: open DVCRs, service due, last km, fluids. Tap a unit for details.</p>
+    <div id="shList"></div><button type="button" class="linkbtn small" id="shDemo" style="margin-top:8px">Show sample fleet (made-up data for a demo)</button></div>
   <div class="card" id="adminCard" hidden><div class="row" style="align-items:baseline"><h3 style="flex:1 1 auto">All drivers this week</h3><button class="btn ghost sm" id="adRef" style="flex:0 0 auto">Refresh</button></div>
     <p class="small muted" style="margin:4px 0 8px">Only you see this (admin). Testers' entries as they log them.</p><div id="adList"></div><h3 style="margin-top:14px">Payroll export</h3><p class="small muted" style="margin:4px 0 8px">Every driver's time for a pay period, laid out like the timesheet portal (Location, Work Type, Unit, Date, Start, End, Hours, Comments). School run time inside the base is left out, the same as the portal.</p>
     <div class="row"><select id="exPer" style="flex:1 1 auto"></select><button class="btn y sm" id="exGo" style="flex:0 0 auto">Download spreadsheet</button></div><p class="small" id="exSt" style="margin:6px 0 0"></p>
@@ -438,6 +447,8 @@ html .status-on .dot{background:#3fcf7a;box-shadow:0 0 0 4px #3fcf7a33}html .sta
   <h3>Fueling</h3>
   <div class="grid2"><div><label for="fuBus">Bus #</label><input id="fuBus" inputmode="numeric" autocomplete="off"></div><div><label for="fuOdo">Odometer (km)</label><input id="fuOdo" inputmode="numeric" autocomplete="off"></div></div>
   <label for="fuL">Litres</label><input id="fuL" inputmode="decimal" autocomplete="off">
+  <label>Added any fluids? (optional)</label><div class="fluchips" id="fuFl"><label><input type="checkbox" value="Oil"> Oil</label><label><input type="checkbox" value="Coolant"> Coolant</label><label><input type="checkbox" value="DEF"> DEF</label><label><input type="checkbox" value="Washer fluid"> Washer</label></div>
+  <input id="fuFlAmt" autocomplete="off" placeholder="How much? e.g. 2 L oil" style="margin-top:6px">
   <p class="small muted" style="margin:8px 0 0">No litres yet? Leave it and add it when you clock out.</p>
   <div class="row" style="margin-top:16px"><button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn y" value="ok" id="fuGo">Start fueling</button></div>
 </form></dialog>
@@ -465,6 +476,21 @@ html .status-on .dot{background:#3fcf7a;box-shadow:0 0 0 4px #3fcf7a33}html .sta
 </form></dialog>
 <dialog id="dDvView"><form method="dialog"><div id="dvvBody"></div>
   <div class="row" style="margin-top:14px;flex-wrap:wrap"><button class="btn ghost" value="cancel">Close</button><button type="button" class="btn y" id="dvvShare">Share / email</button></div></form></dialog>
+<dialog id="dFlu"><form method="dialog" id="fFlu"><h3>Log fluids · unit <span id="flUnit"></span></h3>
+  <div class="fluchips" id="flFl"><label><input type="checkbox" value="Oil"> Oil</label><label><input type="checkbox" value="Coolant"> Coolant</label><label><input type="checkbox" value="DEF"> DEF</label><label><input type="checkbox" value="Washer fluid"> Washer</label><label><input type="checkbox" value="Other"> Other</label></div>
+  <label for="flAmt">How much</label><input id="flAmt" autocomplete="off" placeholder="e.g. 2 L oil, 5 L DEF">
+  <label for="flKm">Odometer (km)</label><input id="flKm" inputmode="numeric" autocomplete="off">
+  <div class="row" style="margin-top:14px"><button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn y" value="ok">Save</button></div></form></dialog>
+<dialog id="dShop"><form method="dialog" id="fShop"><h3>Shop schedule · unit <span id="shUnit"></span></h3>
+  <div class="grid2"><div><label for="shDate">Next service date</label><input id="shDate" type="date"></div><div><label for="shKm">or at km</label><input id="shKm" inputmode="numeric"></div></div>
+  <label for="shMsg">Shop wants it in (message drivers see)</label><input id="shMsg" autocomplete="off" placeholder="e.g. Bring in after PM run Tuesday">
+  <p class="small muted" style="margin:6px 0 0">Leave the message blank to clear it.</p>
+  <div class="row" style="margin-top:14px"><button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn y" value="ok">Save</button></div></form></dialog>
+<dialog id="dShUnit"><form method="dialog"><div id="shuBody"></div><div class="row" style="margin-top:14px"><button class="btn ghost" value="cancel">Close</button></div></form></dialog>
+<dialog id="dFix"><form method="dialog" id="fFix"><h3>Shop action</h3><p class="small muted" id="fxWhat" style="margin:0"></p>
+  <label for="fxTxt">What was done</label><input id="fxTxt" autocomplete="off" placeholder="e.g. Replaced ABS sensor, left rear">
+  <label for="fxMech">Mechanic</label><input id="fxMech" autocomplete="off">
+  <div class="row" style="margin-top:14px"><button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn y" value="ok">Mark fixed</button></div></form></dialog>
 <dialog id="dSet"><form method="dialog" id="fSet">
   <h3>Settings</h3>
   <p class="muted small" style="margin:0">This fills in automatically when you sign on. Spare drivers can leave it blank.</p>
@@ -1282,7 +1308,7 @@ let shown=[];
 async function fetchUnit(u){let out=L.filter(r=>r.unit===u);const c=await cloud();if(c){try{const q=await c.fs.collection("dvcr").where("unit","==",u).get();q.forEach(d=>{const x=d.data();if(!out.some(y=>y.id===x.id))out.push(x)})}catch(x){}}
   return out.sort((a,b)=>b.at-a.at)}
 const tag=r=>r.status==="fixed"?'<span class="bntag fix">Fixed</span>':r.sev==="oos"?'<span class="bntag oos">Out of service</span>':'<span class="bntag">Needs attention</span>';
-async function lookup(u){u=(u||"").trim();if(!u){$("bnList").innerHTML="";return}$("bnList").innerHTML='<p class="small muted">Looking…</p>';shown=await fetchUnit(u);
+async function lookup(u){u=(u||"").trim();try{window.pdUnitMaint&&pdUnitMaint(u)}catch(x){}if(!u){$("bnList").innerHTML="";return}$("bnList").innerHTML='<p class="small muted">Looking…</p>';shown=await fetchUnit(u);
   $("bnList").innerHTML=shown.length?shown.map((r,i)=>'<div class="bn" data-i="'+i+'"><div><b>'+e(r.defect)+'</b><span class="small muted">'+e(dstr(r.date))+' · '+e(r.name)+(r.shop?' · Shop: '+e(r.shop):'')+'</span></div>'+tag(r)+'</div>').join(""):'<p class="small muted" style="margin:10px 0 0">No DVCRs on file for unit '+e(u)+'.</p>'}
 $("bnGo").onclick=()=>lookup($("bnBus").value);$("bnBus").addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();lookup($("bnBus").value)}});
 $("bnList").onclick=ev=>{const d=ev.target.closest(".bn");if(d)view(shown[+d.dataset.i])};
@@ -1311,10 +1337,86 @@ $("dvvShare").onclick=async()=>{if(!cur)return;const blob=await formImage(cur);c
   if(navigator.canShare&&navigator.canShare({files:fl})){try{await navigator.share({files:fl,title:"DVCR unit "+cur.unit,text:txt})}catch(x){}}else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=f.name;a.click()}};
 /* warn when signing on with a bus that has open DVCRs */
 const sx=$("sxBus");if(sx){const w=document.createElement("p");w.className="bnwarn";w.hidden=true;sx.parentElement.appendChild(w);let tmr;
-  const chk=async()=>{const u=sx.value.trim();if(!u){w.hidden=true;return}const rs=(await fetchUnit(u)).filter(r=>r.status!=="fixed");w.hidden=!rs.length;w.innerHTML=rs.length?"⚠ Unit "+e(u)+" has "+rs.length+" open DVCR"+(rs.length>1?"s":"")+": "+rs.slice(0,2).map(r=>e(r.defect)).join("; "):""};
+  const chk=async()=>{const u=sx.value.trim();if(!u){w.hidden=true;return}const rs=(await fetchUnit(u)).filter(r=>r.status!=="fixed");let m=[];try{m=window.pdUnitWarn?await pdUnitWarn(u):[]}catch(x){}if(rs.length)m.push("Unit "+e(u)+" has "+rs.length+" open DVCR"+(rs.length>1?"s":"")+": "+rs.slice(0,2).map(r=>e(r.defect)).join("; "));w.hidden=!m.length;w.innerHTML=m.map(x=>"⚠ "+x).join("<br>")};
   sx.addEventListener("input",()=>{clearTimeout(tmr);tmr=setTimeout(chk,500)});new MutationObserver(()=>{if($("dStat").open)chk()}).observe($("dStat"),{attributes:true,attributeFilter:["open"]})}
 const sb=$("stBus");if(sb&&sb.value){$("bnBus").value=sb.value;lookup(sb.value)}
 })();
+</script>
+<script>
+(function(){const $=id=>document.getElementById(id),LK="pd_units";if(!$("unMaint"))return;
+const e=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let LU={};try{LU=JSON.parse(localStorage.getItem(LK)||"{}")}catch(x){}const saveLU=()=>{try{localStorage.setItem(LK,JSON.stringify(LU))}catch(x){}};
+let me=null,admin=!window.PDCLOUD;
+const cloud=async()=>{if(!window.PDCLOUD)return null;try{const {fs}=await PDCLOUD.ready;const u=me||(me=await PDCLOUD.user());return {fs,u}}catch(x){return null}};
+cloud().then(async c=>{if(!c)return;try{await c.fs.collection("adminCheck").limit(1).get();admin=true}catch(x){}});
+async function getUnit(u){const loc=LU[u]||{info:{},log:[]};const c=await cloud();if(!c)return loc;
+  try{const d=await c.fs.doc("units/"+u).get();const q=await c.fs.collection("units/"+u+"/log").orderBy("at","desc").limit(15).get();const log=[];q.forEach(x=>log.push(x.data()));return {info:d.exists?d.data():{},log}}catch(x){return loc}}
+async function addLog(u,r){const name=(me&&me.displayName)||localStorage.getItem("pd_dvname")||"";r=Object.assign({at:Date.now(),name},r);
+  LU[u]=LU[u]||{info:{},log:[]};LU[u].log.unshift(r);LU[u].log=LU[u].log.slice(0,30);if(r.km){LU[u].info.lastKm=r.km;LU[u].info.lastKmAt=r.at}saveLU();
+  const c=await cloud();if(c){try{r.uid=c.u.uid;await c.fs.collection("units/"+u+"/log").add(r);if(r.km)await c.fs.doc("units/"+u).set({lastKm:r.km,lastKmAt:r.at},{merge:true})}catch(x){}}}
+const due=i=>{const out=[];if(i.nextDate){const d=new Date(i.nextDate+"T12:00"),days=Math.round((d-new Date())/864e5);out.push(days<0?"Shop service overdue ("+d.toLocaleDateString("en-CA",{month:"short",day:"numeric"})+")":days<=7?"Shop service due "+(days===0?"today":"in "+days+" day"+(days>1?"s":"")):"")}
+  if(i.nextKm&&i.lastKm){const left=+i.nextKm-+i.lastKm;if(left<=1000)out.push(left<=0?"Shop service overdue by km":"Shop service due in "+left+" km")}return out.filter(Boolean)};
+let curU="";
+window.pdUnitMaint=async u=>{curU=u;const box=$("unMaint");if(!u){box.innerHTML="";return}const {info,log}=await getUnit(u);if(curU!==u)return;
+  const fl=log.filter(r=>r.type!=="fuel").slice(0,5),fu=log.filter(r=>r.type==="fuel")[0];
+  box.innerHTML=(info.shopMsg?'<div class="unshop">🔧 Shop wants unit '+e(u)+' in: '+e(info.shopMsg)+'</div>':'')+
+   '<div class="unbox"><h4>Maintenance</h4><p class="small" style="margin:0">Next service: <b>'+([info.nextDate?e(new Date(info.nextDate+"T12:00").toLocaleDateString("en-CA",{month:"short",day:"numeric",year:"numeric"})):"",info.nextKm?"at "+e(info.nextKm)+" km":""].filter(Boolean).join(" or ")||"not set")+'</b>'+(info.lastKm?' · Last km '+e(info.lastKm):'')+'</p>'+
+   due(info).map(x=>'<p class="small" style="margin:4px 0 0;color:var(--red);font-weight:700">'+e(x)+'</p>').join("")+
+   (fu?'<p class="small muted" style="margin:4px 0 0">Last fueled '+new Date(fu.at).toLocaleDateString("en-CA",{month:"short",day:"numeric"})+(fu.amount?' · '+e(fu.amount)+' L':'')+'</p>':'')+
+   '<h4 style="margin-top:10px">Fluids added</h4>'+(fl.length?fl.map(r=>'<div class="unlog">'+e(new Date(r.at).toLocaleDateString("en-CA",{month:"short",day:"numeric"}))+' · '+e(r.what)+(r.amount?' · '+e(r.amount):'')+(r.name?' · '+e(r.name):'')+'</div>').join(""):'<p class="small muted" style="margin:0">None logged yet</p>')+
+   '<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn ghost sm" id="unFlu">+ Fluids</button>'+(admin?'<button type="button" class="btn ghost sm" id="unShop">Shop schedule</button>':'')+'</div></div><h4 style="margin:14px 0 0;font-size:15px">DVCRs</h4>';
+  $("unFlu").onclick=()=>{$("flUnit").textContent=u;document.querySelectorAll("#flFl input").forEach(x=>x.checked=false);$("flAmt").value="";$("flKm").value="";$("dFlu").showModal()};
+  if($("unShop"))$("unShop").onclick=()=>{$("shUnit").textContent=u;$("shDate").value=info.nextDate||"";$("shKm").value=info.nextKm||"";$("shMsg").value=info.shopMsg||"";$("dShop").showModal()}};
+window.pdUnitWarn=async u=>{const {info}=await getUnit(u);const m=due(info);if(info.shopMsg)m.unshift("Shop wants unit "+e(u)+" in: "+e(info.shopMsg));return m};
+$("fFlu").addEventListener("submit",async ev=>{if(ev.submitter?.value!=="ok")return;const what=[...document.querySelectorAll("#flFl input:checked")].map(x=>x.value).join(", ");if(!what){ev.preventDefault();return}
+  await addLog(curU,{type:"fluid",what,amount:$("flAmt").value.trim(),km:$("flKm").value.trim()});pdUnitMaint(curU)});
+$("fShop").addEventListener("submit",async ev=>{if(ev.submitter?.value!=="ok")return;const d={nextDate:$("shDate").value,nextKm:$("shKm").value.trim(),shopMsg:$("shMsg").value.trim(),shopAt:Date.now()};
+  LU[curU]=LU[curU]||{info:{},log:[]};Object.assign(LU[curU].info,d);saveLU();const c=await cloud();if(c){try{await c.fs.doc("units/"+curU).set(d,{merge:true})}catch(x){}}pdUnitMaint(curU)});
+/* fueling logs to the unit too */
+$("fFuel").addEventListener("submit",ev=>{if(ev.submitter?.value!=="ok")return;const u=$("fuBus").value.trim();if(!u)return;const km=$("fuOdo").value.trim(),l=$("fuL").value.trim();
+  const what=[...document.querySelectorAll("#fuFl input:checked")].map(x=>x.value).join(", "),amt=$("fuFlAmt").value.trim();
+  addLog(u,{type:"fuel",what:"Fuel",amount:l,km});if(what)addLog(u,{type:"fluid",what,amount:amt,km});document.querySelectorAll("#fuFl input").forEach(x=>x.checked=false);$("fuFlAmt").value=""});
+})();
+</script>
+<script>
+(function(){const $=id=>document.getElementById(id);if(!$("shopCard"))return;
+const e=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const md=ts=>new Date(ts).toLocaleDateString("en-CA",{month:"short",day:"numeric"});
+let fleet=[],demo=false,fs=null;
+async function init(){if(!window.PDCLOUD){$("shopCard").hidden=false;return}try{const c=await PDCLOUD.ready;fs=c.fs;await PDCLOUD.user();await fs.collection("adminCheck").limit(1).get();$("shopCard").hidden=false;load()}catch(x){}}
+function sampleFleet(){const now=Date.now(),D=864e5,dd=n=>{const d=new Date(now+n*D);return d.toISOString().slice(0,10)};
+  const u=(unit,lastKm,nextKm,nextDate,shopMsg,dv,log)=>({unit,info:{lastKm,nextKm,nextDate,shopMsg},dv,log});
+  return [u("9012","184220","185000","","Bring in after PM run Tuesday",[{defect:"ABS light on",sev:"att",date:dd(-1),name:"Sample Driver A",status:"open",at:now-D}],[{type:"fluid",what:"DEF",amount:"10 L",at:now-2*D,name:"Sample Driver A"}]),
+   u("9015","96510","100000",dd(3),"",[{defect:"Stop arm slow to extend",sev:"att",date:dd(-3),name:"Sample Driver B",status:"open",at:now-3*D},{defect:"Driver side mirror cracked",sev:"att",date:dd(-20),name:"Sample Driver B",status:"fixed",shop:"Replaced mirror glass",at:now-20*D}],[{type:"fuel",what:"Fuel",amount:"165",at:now-D}]),
+   u("9021","241870","241500","","",[{defect:"Air leak at rear, brakes won't hold",sev:"oos",date:dd(0),name:"Sample Driver C",status:"open",at:now-3600e3}],[{type:"fluid",what:"Oil",amount:"2 L",at:now-D,name:"Sample Driver C"}]),
+   u("9030","51230","60000",dd(40),"",[],[{type:"fluid",what:"Washer fluid",amount:"4 L",at:now-4*D,name:"Sample Driver D"}]),
+   u("9033","133090","135000",dd(12),"",[],[{type:"fuel",what:"Fuel",amount:"190",at:now-2*D}])]}
+async function load(){if(demo){fleet=sampleFleet();render();return}if(!fs){fleet=[];render();return}$("shList").innerHTML='<p class="small muted">Loading…</p>';const map={};
+  const get=u=>map[u]||(map[u]={unit:u,info:{},dv:[],log:[]});
+  try{(await fs.collection("units").get()).forEach(d=>{get(d.id).info=d.data()})}catch(x){}
+  try{(await fs.collection("dvcr").get()).forEach(d=>{const r=d.data();r._id=d.id;get(r.unit).dv.push(r)})}catch(x){}
+  await Promise.all(Object.keys(map).map(async u=>{try{(await fs.collection("units/"+u+"/log").orderBy("at","desc").limit(8).get()).forEach(d=>map[u].log.push(d.data()))}catch(x){}}));
+  fleet=Object.values(map);render()}
+const rank=f=>{const o=f.dv.filter(r=>r.status!=="fixed");return o.some(r=>r.sev==="oos")?0:f.info.shopMsg?1:o.length?2:3};
+function status(f){const o=f.dv.filter(r=>r.status!=="fixed"),i=f.info,t=[];if(o.some(r=>r.sev==="oos"))return['<span class="bntag oos">Out of service</span>',t];
+  if(i.nextKm&&i.lastKm&&+i.nextKm-+i.lastKm<=1000)t.push(+i.nextKm-+i.lastKm<=0?"service overdue (km)":"service in "+(+i.nextKm-+i.lastKm)+" km");
+  if(i.nextDate){const d=Math.round((new Date(i.nextDate+"T12:00")-new Date())/864e5);if(d<=7)t.push(d<0?"service overdue":"service in "+d+" d")}
+  return[o.length?'<span class="bntag">'+o.length+' open</span>':t.length?'<span class="bntag">Due soon</span>':'<span class="bntag fix">OK</span>',t]}
+function render(){fleet.sort((a,b)=>rank(a)-rank(b)||a.unit.localeCompare(b.unit,undefined,{numeric:true}));
+  $("shList").innerHTML=(demo?'<p class="small" style="margin:0 0 6px;font-weight:700">Sample data, made up for the demo</p>':'')+(fleet.length?fleet.map((f,i)=>{const[tg,t]=status(f);const o=f.dv.filter(r=>r.status!=="fixed");
+   return'<div class="shu" data-i="'+i+'"><b class="u">'+e(f.unit)+'</b><div>'+(o[0]?'<b>'+e(o[0].defect)+'</b>':'<span>No open defects</span>')+'<div class="s">'+[f.info.lastKm?e(f.info.lastKm)+" km":"",f.info.shopMsg?"🔧 "+e(f.info.shopMsg):"",...t].filter(Boolean).join(" · ")+'</div></div>'+tg+'</div>'}).join(""):'<p class="small muted">No units reported yet. They show up here as drivers fuel, log fluids or send DVCRs.</p>');
+  $("shDemo").textContent=demo?"Back to real data":"Show sample fleet (made-up data for a demo)"}
+$("shRef").onclick=load;$("shDemo").onclick=()=>{demo=!demo;load()};
+let cur=null;
+function openUnit(f){cur=f;const[tg]=status(f);const i=f.info;
+  $("shuBody").innerHTML='<h3 style="margin:0">Unit '+e(f.unit)+' '+tg+'</h3><p class="small muted" style="margin:4px 0 0">'+[i.lastKm?"Last km "+e(i.lastKm):"",(i.nextDate||i.nextKm)?"Next service "+[i.nextDate,i.nextKm?i.nextKm+" km":""].filter(Boolean).join(" or "):"No service date set"].filter(Boolean).join(" · ")+'</p>'+(i.shopMsg?'<div class="unshop">🔧 '+e(i.shopMsg)+'</div>':'')+
+   '<h4 style="margin:12px 0 4px">DVCRs</h4>'+(f.dv.length?f.dv.sort((a,b)=>b.at-a.at).map((r,k)=>'<div class="shdv"><b>'+e(r.defect)+'</b> '+(r.status==="fixed"?'<span class="bntag fix">Fixed</span>':r.sev==="oos"?'<span class="bntag oos">Out of service</span>':'<span class="bntag">Needs attention</span>')+'<div class="small muted">'+e(r.date)+' · '+e(r.name)+(r.shop?' · Shop: '+e(r.shop)+(r.mech?' ('+e(r.mech)+')':''):'')+'</div>'+(r.status!=="fixed"?'<button type="button" class="btn ghost sm" data-fix="'+k+'" style="margin-top:6px">Shop action / mark fixed</button>':'')+'</div>').join(""):'<p class="small muted">None</p>')+
+   '<h4 style="margin:12px 0 4px">Fuel and fluids</h4>'+(f.log.length?f.log.map(r=>'<div class="unlog">'+md(r.at)+' · '+e(r.what)+(r.amount?' · '+e(r.amount)+(r.type==="fuel"?" L":""):'')+(r.km?' · '+e(r.km)+' km':'')+(r.name?' · '+e(r.name):'')+'</div>').join(""):'<p class="small muted">None logged</p>');$("dShUnit").showModal()}
+$("shList").onclick=ev=>{const d=ev.target.closest(".shu");if(d)openUnit(fleet[+d.dataset.i])};
+let fixR=null;$("shuBody").onclick=ev=>{const b=ev.target.closest("[data-fix]");if(!b)return;fixR=cur.dv[+b.dataset.fix];$("fxWhat").textContent="Unit "+cur.unit+": "+fixR.defect;$("fxTxt").value="";$("fxMech").value="";$("dFix").showModal()};
+$("fFix").addEventListener("submit",async ev=>{if(ev.submitter?.value!=="ok"||!fixR)return;fixR.status="fixed";fixR.shop=$("fxTxt").value.trim();fixR.mech=$("fxMech").value.trim();
+  if(!demo&&fs&&fixR._id){try{await fs.collection("dvcr").doc(fixR._id).update({status:"fixed",shop:fixR.shop,mech:fixR.mech,fixedAt:Date.now()})}catch(x){}}render();openUnit(cur)});
+init()})();
 </script>
 </body>
 </html>

@@ -557,7 +557,7 @@ header{display:flex;align-items:center}
   <label for="stCo">Company</label><select id="stCo"><option>Prairie</option><option>Southland</option><option>Cold Lake</option><option>McCluskey</option><option>Montgomery</option><option>Pacific Western</option></select>
   </details>
   <div class="row" style="margin-top:16px"><button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn y" value="ok">Save</button></div>
-  <p class="small muted" style="text-align:center;margin:10px 0 0">App version 32</p>
+  <p class="small muted" style="text-align:center;margin:10px 0 0">App version 33</p>
 </form></dialog>
 
 <dialog id="dStat"><form method="dialog" id="fStat">
@@ -1236,7 +1236,7 @@ $("exGo").onclick=async()=>{const st=$("exSt");st.textContent="Gathering entries
 /* look + company (kept on this phone) */
 let look={style:"",mode:"",co:"Prairie"};try{Object.assign(look,JSON.parse(localStorage.getItem("pd_look")||"{}"))}catch(e){}
 if(!look.style){look.style="bus";look.mode=look.skin==="night"?"dark":"auto"}
-function applyLook(){const dk=pdSkin(look);$("coName").textContent=look.co;document.title=look.co+" Driver";try{hdSet()}catch(e){}$("stSkin").value=look.style;$("stMode").value=look.mode||"auto";$("stCo").value=look.co;
+function applyLook(){look.style="bus";const dk=pdSkin(look);$("coName").textContent=look.co;document.title=look.co+" Driver";try{hdSet()}catch(e){}$("stSkin").value=look.style;$("stMode").value=look.mode||"auto";$("stCo").value=look.co;
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dk?"#0e0f12":look.style==="classic"?"#f5b800":look.style==="bus"?"#f6f5f1":"#ffffff"}
 applyLook();setTimeout(()=>{try{hdSet()}catch(e){}},0);try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",applyLook)}catch(e){}
 $("stSkin").onchange=$("stMode").onchange=$("stCo").onchange=()=>{look.style=$("stSkin").value;look.mode=$("stMode").value;look.co=$("stCo").value;delete look.skin;try{localStorage.setItem("pd_look",JSON.stringify(look))}catch(e){}applyLook()};

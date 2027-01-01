@@ -66,9 +66,9 @@ let muted=false,voiceObj=null;
 const PDV=window.PDV={get(){let s={};try{s=JSON.parse(localStorage.getItem("pd_voice")||"{}")}catch(e){}return Object.assign({uri:"",rate:1,vol:1,chime:true,early:false,stops:true},s)},
   set(s){try{localStorage.setItem("pd_voice",JSON.stringify(s))}catch(e){}pickVoice()},
   voices(){try{return speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang))}catch(e){return[]}},
-  pick(){const s=PDV.get(),v=PDV.voices();return (s.uri&&v.find(x=>x.voiceURI===s.uri))||v.find(x=>/en[-_]CA/i.test(x.lang))||v.find(x=>/en[-_](US|GB)/i.test(x.lang))||v[0]||null},
+  pick(){const s=PDV.get(),v=PDV.voices();return (s.uri&&(v.find(x=>x.voiceURI===s.uri)||v.find(x=>x.name===s.uri)))||v.find(x=>/en[-_]CA/i.test(x.lang))||v.find(x=>/en[-_](US|GB)/i.test(x.lang))||v[0]||null},
   ac:null,chime(){try{const A=PDV.ac||(PDV.ac=new (window.AudioContext||window.webkitAudioContext)());const t0=A.currentTime,s=PDV.get();[[880,0],[1320,.14]].forEach(([f,d])=>{const o=A.createOscillator(),g=A.createGain();o.frequency.value=f;o.type="sine";g.gain.setValueAtTime(0,t0+d);g.gain.linearRampToValueAtTime(.25*s.vol,t0+d+.02);g.gain.exponentialRampToValueAtTime(.001,t0+d+.25);o.connect(g).connect(A.destination);o.start(t0+d);o.stop(t0+d+.3)})}catch(e){}},
-  say(t,opt){opt=opt||{};try{const s=PDV.get(),u=new SpeechSynthesisUtterance(t),v=PDV.pick();if(v)u.voice=v;u.rate=s.rate*(opt.rate||1);u.volume=s.vol;speechSynthesis.cancel();
+  say(t,opt){opt=opt||{};try{const s=PDV.get(),u=new SpeechSynthesisUtterance(t),v=PDV.pick();if(v){u.voice=v;u.lang=v.lang}else u.lang="en-CA";u.rate=s.rate*(opt.rate||1);u.volume=s.vol;speechSynthesis.cancel();
     if(s.chime&&opt.chime!==false){PDV.chime();setTimeout(()=>speechSynthesis.speak(u),380)}else speechSynthesis.speak(u)}catch(e){}}};
 function pickVoice(){voiceObj=PDV.pick()}
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}

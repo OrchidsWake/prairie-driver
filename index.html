@@ -256,6 +256,11 @@ html .status-on .dot{background:#3fcf7a;box-shadow:0 0 0 4px #3fcf7a33}html .sta
 .spseat.e{color:var(--mute);opacity:.6}.spseat b{font-weight:800}.spseat span{font-weight:500}.spseat small{display:block;font-size:9.5px;color:var(--mute)}
 @media print{body.spprint>*:not(#spPrintOut){display:none!important}#spPrintOut{display:block!important;color:#000}#spPrintOut .spseat{background:#fff;border:1px solid #000;color:#000;min-height:52px;font-size:12px}#spPrintOut .spbus{background:#fff;border-color:#000}@page{size:portrait;margin:8mm}}
 #spPrintOut{display:none}
+.seg2{display:flex;gap:6px}.seg2 button{flex:1;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600}
+.seg2 button[aria-pressed=true]{background:var(--acc,#f5b800);border-color:var(--acc,#f5b800);color:var(--accInk,#17181b)}.seg2 button[data-v=oos][aria-pressed=true]{background:#c62d1f;border-color:#c62d1f;color:#fff}
+.bn{border-top:1px solid var(--line);padding:10px 0;display:flex;gap:10px;align-items:center;cursor:pointer}.bn div{flex:1}.bn b{display:block}
+.bntag{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px;background:#f5b80033;color:inherit}.bntag.oos{background:#c62d1f;color:#fff}.bntag.fix{background:#1f8a4c33}
+.bnwarn{margin:6px 0 0;padding:8px 10px;border-radius:10px;background:#f5b80026;font-size:13.5px}
 </style>
 </head>
 <body>
@@ -274,6 +279,9 @@ html .status-on .dot{background:#3fcf7a;box-shadow:0 0 0 4px #3fcf7a33}html .sta
     <div class="stat"><b id="sWeek">0.00</b><span>hours this week</span></div>
     <div class="stat"><b id="sKm">0</b><span>km this week</span></div>
   </div>
+  <div class="card" id="bnCard"><div class="row" style="align-items:center"><div style="flex:1"><h3 style="margin:0">Bus notes</h3><p class="small muted" style="margin:4px 0 0">Defect reports (DVCRs) on file for a bus</p></div><button class="btn y sm" id="dvNew" style="flex:0 0 auto">New DVCR</button></div>
+    <div class="row" style="gap:8px;margin-top:10px"><input id="bnBus" inputmode="numeric" placeholder="Unit #" autocomplete="off" style="flex:1"><button type="button" class="btn ghost sm" id="bnGo" style="flex:0 0 auto">Look up</button></div>
+    <div id="bnList"></div></div>
   <div class="card" id="baseCard"><div class="row" style="align-items:baseline"><h3 style="flex:1 1 auto">School run today</h3><b id="baseNum" class="big" style="flex:0 0 auto;font-size:26px"></b></div>
     <div style="height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin:8px 0 6px;display:flex"><i id="baseBar" style="background:var(--y);display:block"></i><i id="otBar" style="background:var(--red);display:block"></i></div>
     <p class="small muted" id="baseTxt" style="margin:0"></p></div>
@@ -440,6 +448,23 @@ html .status-on .dot{background:#3fcf7a;box-shadow:0 0 0 4px #3fcf7a33}html .sta
   <label for="seNote">Note (optional)</label><input id="seNote" autocomplete="off" placeholder="e.g. grade, school, or transfer">
   <div class="row" style="margin-top:16px"><button class="btn ghost" value="clear" formnovalidate>Empty seat</button><button class="btn y" value="ok">Save</button></div>
 </form></dialog>
+<dialog id="dDvcr"><form method="dialog" id="fDvcr">
+  <h3>D.V.C.R.</h3><p class="small muted" style="margin:0">Driver Vehicle Condition Report</p>
+  <div class="grid2"><div><label for="dcUnit">Unit #</label><input id="dcUnit" inputmode="numeric" autocomplete="off"></div><div><label for="dcMi">Mileage (km)</label><input id="dcMi" inputmode="numeric" autocomplete="off"></div></div>
+  <div class="grid2"><div><label for="dcDate">Date</label><input id="dcDate" type="date"></div><div><label for="dcYard">Unit in yard</label><select id="dcYard"><option value="yes">Yes</option><option value="no">No</option></select></div></div>
+  <label for="dcLoc">Specific location</label><input id="dcLoc" autocomplete="off" placeholder="e.g. south of west row, last bus">
+  <label>As per Schedule 2</label><div class="seg2" id="dcSev"><button type="button" data-v="att" aria-pressed="true">Requires attention</button><button type="button" data-v="oos" aria-pressed="false">Out of service</button></div>
+  <div class="grid2"><div><label for="dcPre">Pre-trip #</label><input id="dcPre" inputmode="numeric" autocomplete="off"></div><div><label for="dcAmpm">AM / PM</label><select id="dcAmpm"><option>AM</option><option>PM</option></select></div></div>
+  <label for="dcDef">Explanation of defect</label><textarea id="dcDef" rows="3" placeholder="e.g. ABS light on"></textarea>
+  <label for="dcPhoto">Photo (optional)</label><input id="dcPhoto" type="file" accept="image/*" capture="environment"><img id="dcPhImg" alt="" style="display:none;max-width:100%;border-radius:10px;margin-top:6px">
+  <label for="dcName">Print driver's name</label><input id="dcName" autocomplete="name">
+  <label>Driver's signature</label><canvas id="dcSig" width="600" height="160" style="width:100%;height:100px;background:#fff;border-radius:12px;border:1px solid var(--line);touch-action:none"></canvas>
+  <button type="button" class="linkbtn small" id="dcSigClr" style="margin-top:4px;color:var(--mute);opacity:1">Clear signature</button>
+  <p class="small" id="dcErr" style="color:var(--red);margin:6px 0 0"></p>
+  <div class="row" style="margin-top:12px"><button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn y" value="ok">Submit</button></div>
+</form></dialog>
+<dialog id="dDvView"><form method="dialog"><div id="dvvBody"></div>
+  <div class="row" style="margin-top:14px;flex-wrap:wrap"><button class="btn ghost" value="cancel">Close</button><button type="button" class="btn y" id="dvvShare">Share / email</button></div></form></dialog>
 <dialog id="dSet"><form method="dialog" id="fSet">
   <h3>Settings</h3>
   <p class="muted small" style="margin:0">This fills in automatically when you sign on. Spare drivers can leave it blank.</p>
@@ -1222,6 +1247,74 @@ $("fSeat").addEventListener("submit",ev=>{const v=ev.submitter?.value,p=P();if(!
 $("spPrint").onclick=()=>{const p=P();$("spPrintOut").innerHTML='<h2 style="margin:0 0 4px;font:700 18px Arial">Seating plan · '+e(S.cur)+'</h2><div class="spbus">'+busHTML(p)+'</div>';
   document.body.classList.add("spprint");setTimeout(()=>{window.print();document.body.classList.remove("spprint")},100)};
 render()})();
+</script>
+<script>
+(function(){const $=id=>document.getElementById(id),K="pd_dvcr2";if(!$("dvNew"))return;
+let L=[];try{L=JSON.parse(localStorage.getItem(K)||"[]")}catch(e){}
+const saveL=()=>{try{localStorage.setItem(K,JSON.stringify(L.slice(0,60)))}catch(e){try{L.forEach(r=>delete r.photo);localStorage.setItem(K,JSON.stringify(L.slice(0,60)))}catch(x){}}};
+const e=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const dstr=d=>new Date(d+"T12:00").toLocaleDateString("en-CA",{month:"short",day:"numeric",year:"numeric"});
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+let me=null;if(window.PDCLOUD)PDCLOUD.user().then(u=>{me=u}).catch(()=>{});
+const cloud=async()=>{if(!window.PDCLOUD)return null;try{const {fs}=await PDCLOUD.ready;const u=me||await PDCLOUD.user();return {fs,u}}catch(x){return null}};
+/* signature pad */
+const cv=$("dcSig"),cx=cv.getContext("2d");let drawing=false,signed=false;
+const pt=ev=>{const r=cv.getBoundingClientRect();return[(ev.clientX-r.left)*cv.width/r.width,(ev.clientY-r.top)*cv.height/r.height]};
+cv.addEventListener("pointerdown",ev=>{drawing=true;signed=true;$("dcErr").textContent="";cv.setPointerCapture(ev.pointerId);const[x,y]=pt(ev);cx.beginPath();cx.moveTo(x,y)});
+cv.addEventListener("pointermove",ev=>{if(!drawing)return;const[x,y]=pt(ev);cx.lineWidth=3.2;cx.lineCap="round";cx.strokeStyle="#1a2a6c";cx.lineTo(x,y);cx.stroke()});
+["pointerup","pointercancel"].forEach(n=>cv.addEventListener(n,()=>drawing=false));
+const clr=()=>{cx.clearRect(0,0,cv.width,cv.height);signed=false};$("dcSigClr").onclick=clr;
+/* severity */
+let sev="att";$("dcSev").onclick=ev=>{const b=ev.target.closest("button");if(!b)return;sev=b.dataset.v;[...$("dcSev").children].forEach(x=>x.setAttribute("aria-pressed",x===b))};
+/* photo */
+let photo="";$("dcPhoto").onchange=()=>{const f=$("dcPhoto").files[0];if(!f)return;const im=new Image();im.onload=()=>{const s=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);photo=c.toDataURL("image/jpeg",.6);$("dcPhImg").src=photo;$("dcPhImg").style.display="block";URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(f)};
+$("dvNew").onclick=()=>{const sb=$("sxBus"),st=$("stBus");$("dcUnit").value=$("bnBus").value||(sb&&sb.value)||(st&&st.value)||"";$("dcMi").value="";$("dcDate").value=today();$("dcYard").value="yes";$("dcLoc").value="";$("dcPre").value="";$("dcAmpm").value=new Date().getHours()<12?"AM":"PM";$("dcDef").value="";
+  $("dcName").value=(me&&me.displayName)||localStorage.getItem("pd_dvname")||"";photo="";$("dcPhoto").value="";$("dcPhImg").style.display="none";sev="att";[...$("dcSev").children].forEach(x=>x.setAttribute("aria-pressed",x.dataset.v==="att"));clr();$("dcErr").textContent="";$("dDvcr").showModal()};
+$("fDvcr").addEventListener("submit",async ev=>{if(ev.submitter?.value!=="ok")return;const err=m=>{ev.preventDefault();$("dcErr").textContent=m};
+  const r={unit:$("dcUnit").value.trim(),date:$("dcDate").value,mileage:$("dcMi").value.trim(),yard:$("dcYard").value,loc:$("dcLoc").value.trim(),sev,pre:$("dcPre").value.trim(),ampm:$("dcAmpm").value,defect:$("dcDef").value.trim(),name:$("dcName").value.trim(),at:Date.now(),status:"open"};
+  if(!r.unit)return err("Enter the unit #.");if(!r.defect)return err("Explain the defect.");if(!r.name)return err("Print your name.");if(!signed)return err("Sign in the white box.");
+  r.sig=cv.toDataURL("image/png");if(photo)r.photo=photo;try{localStorage.setItem("pd_dvname",r.name)}catch(x){}
+  r.id=r.unit+"-"+r.at;L.unshift(r);saveL();$("bnBus").value=r.unit;
+  const c=await cloud();if(c){try{await c.fs.collection("dvcr").doc(r.id).set(Object.assign({},r,{uid:c.u.uid}));r.synced=1;saveL()}catch(x){r.synced=0}}
+  await lookup(r.unit);view(r)});
+/* bus notes */
+let shown=[];
+async function fetchUnit(u){let out=L.filter(r=>r.unit===u);const c=await cloud();if(c){try{const q=await c.fs.collection("dvcr").where("unit","==",u).get();q.forEach(d=>{const x=d.data();if(!out.some(y=>y.id===x.id))out.push(x)})}catch(x){}}
+  return out.sort((a,b)=>b.at-a.at)}
+const tag=r=>r.status==="fixed"?'<span class="bntag fix">Fixed</span>':r.sev==="oos"?'<span class="bntag oos">Out of service</span>':'<span class="bntag">Needs attention</span>';
+async function lookup(u){u=(u||"").trim();if(!u){$("bnList").innerHTML="";return}$("bnList").innerHTML='<p class="small muted">Looking…</p>';shown=await fetchUnit(u);
+  $("bnList").innerHTML=shown.length?shown.map((r,i)=>'<div class="bn" data-i="'+i+'"><div><b>'+e(r.defect)+'</b><span class="small muted">'+e(dstr(r.date))+' · '+e(r.name)+(r.shop?' · Shop: '+e(r.shop):'')+'</span></div>'+tag(r)+'</div>').join(""):'<p class="small muted" style="margin:10px 0 0">No DVCRs on file for unit '+e(u)+'.</p>'}
+$("bnGo").onclick=()=>lookup($("bnBus").value);$("bnBus").addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();lookup($("bnBus").value)}});
+$("bnList").onclick=ev=>{const d=ev.target.closest(".bn");if(d)view(shown[+d.dataset.i])};
+/* view + share as image */
+let cur=null;
+function view(r){cur=r;$("dvvBody").innerHTML='<h3 style="margin:0">Unit '+e(r.unit)+' '+tag(r)+'</h3><p class="small muted" style="margin:4px 0 10px">'+e(dstr(r.date))+' · '+e(r.mileage?r.mileage+" km":"")+' · In yard: '+(r.yard==="yes"?"Yes":"No")+(r.loc?' · '+e(r.loc):'')+(r.pre?'<br>Pre-trip # '+e(r.pre)+' ('+e(r.ampm)+')':'')+'</p>'+
+  '<p style="font-size:17px;font-weight:600;margin:0 0 10px">'+e(r.defect)+'</p>'+(r.photo?'<img src="'+r.photo+'" alt="Defect photo" style="max-width:100%;border-radius:10px">':'')+
+  '<p class="small" style="margin:10px 0 2px">Driver: <b>'+e(r.name)+'</b></p>'+(r.sig?'<img src="'+r.sig+'" alt="Signature" style="height:54px;background:#fff;border-radius:8px">':'')+'<p class="small muted">Shop action: '+(r.shop?e(r.shop):"not yet")+'</p>'+(r.synced===0?'<p class="small" style="color:var(--red)">Saved on this phone only (not sent). Share it instead.</p>':'');$("dDvView").showModal()}
+function formImage(r){return new Promise(res=>{const W=1000,H=1500,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,W,H);g.fillStyle="#111";g.textAlign="center";
+  g.font="bold 46px Arial";g.fillText(((document.getElementById("coName")?.textContent)||"Prairie").toUpperCase()+" BUS LINES LTD.",W/2,90);g.font="bold 38px Arial";g.fillText("D.V.C.R.",W/2,145);g.font="26px Arial";g.fillText("(Driver Vehicle Condition Report)",W/2,185);
+  g.textAlign="left";let y=260;const line=(lab,val,x,w)=>{g.font="26px Arial";g.fillStyle="#111";g.fillText(lab,x,y);const lw=g.measureText(lab).width+10;g.strokeStyle="#111";g.lineWidth=1.5;g.beginPath();g.moveTo(x+lw,y+6);g.lineTo(x+w,y+6);g.stroke();g.fillStyle="#1a2a6c";g.font="30px Arial";g.fillText(val||"",x+lw+8,y-2)};
+  line("Unit #",r.unit,40,300);line("Date",dstr(r.date),360,320);line("Mileage",r.mileage,700,260);y+=80;
+  const box=(x,on)=>{g.strokeStyle="#111";g.lineWidth=2;g.strokeRect(x,y-30,60,40);if(on){g.fillStyle="#1a2a6c";g.font="bold 34px Arial";g.fillText("X",x+18,y+2)}};
+  g.fillStyle="#111";g.font="26px Arial";g.fillText("Unit In Yard     YES",40,y);box(300,r.yard==="yes");g.fillStyle="#111";g.font="26px Arial";g.fillText("NO",420,y);box(470,r.yard!=="yes");y+=80;
+  line("Specific Location:",r.loc,40,920);y+=70;g.fillStyle="#111";g.font="26px Arial";g.fillText("As Per Schedule 2",40,y);y+=60;box(120,r.sev==="att");g.fillStyle="#111";g.font="26px Arial";g.fillText("Requires Attention",200,y);box(520,r.sev==="oos");g.fillStyle="#111";g.font="26px Arial";g.fillText("Out of Service",600,y);
+  y+=90;g.font="bold 28px Arial";g.fillText("Explanation of Defect",40,y);g.font="26px Arial";g.fillText("Pre-Trip #",560,y);g.strokeRect(690,y-36,270,50);g.fillStyle="#1a2a6c";g.font="30px Arial";g.fillText((r.pre||"")+(r.pre?" ("+r.ampm+")":""),700,y);
+  y+=60;g.font="30px Arial";const words=r.defect.split(/\s+/);let ln="",rows=[];words.forEach(w=>{if(g.measureText(ln+" "+w).width>880){rows.push(ln);ln=w}else ln=ln?ln+" "+w:w});rows.push(ln);
+  for(let i=0;i<Math.max(4,rows.length);i++){g.fillStyle="#1a2a6c";g.fillText(rows[i]||"",50,y);g.strokeStyle="#111";g.beginPath();g.moveTo(40,y+8);g.lineTo(960,y+8);g.stroke();y+=60}
+  y+=30;line("Print - Driver's Name:",r.name,40,920);y+=80;g.fillStyle="#111";g.font="26px Arial";g.fillText("Driver's Signature:",40,y);g.beginPath();g.moveTo(280,y+6);g.lineTo(960,y+6);g.stroke();
+  const done=()=>{y+=70;g.lineWidth=3;g.beginPath();g.moveTo(40,y);g.lineTo(960,y);g.stroke();y+=45;g.fillStyle="#111";g.font="bold 28px Arial";g.fillText("Shop Action:",40,y);g.fillStyle="#1a2a6c";g.font="28px Arial";g.fillText(r.shop||"",240,y);
+    g.fillStyle="#555";g.font="20px Arial";g.fillText("Submitted in the driver app "+new Date(r.at).toLocaleString("en-CA"),40,H-40);c.toBlob(res,"image/jpeg",.9)};
+  if(r.sig){const im=new Image();im.onload=()=>{g.drawImage(im,300,y-90,360,96);done()};im.src=r.sig}else done()})}
+$("dvvShare").onclick=async()=>{if(!cur)return;const blob=await formImage(cur);const f=new File([blob],"DVCR_unit_"+cur.unit+"_"+cur.date+".jpg",{type:"image/jpeg"});
+  const txt="DVCR unit "+cur.unit+", "+dstr(cur.date)+": "+cur.defect+(cur.sev==="oos"?" (OUT OF SERVICE)":"");
+  const fl=[f];if(cur.photo){const pb=await (await fetch(cur.photo)).blob();fl.push(new File([pb],"DVCR_unit_"+cur.unit+"_photo.jpg",{type:"image/jpeg"}))}
+  if(navigator.canShare&&navigator.canShare({files:fl})){try{await navigator.share({files:fl,title:"DVCR unit "+cur.unit,text:txt})}catch(x){}}else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=f.name;a.click()}};
+/* warn when signing on with a bus that has open DVCRs */
+const sx=$("sxBus");if(sx){const w=document.createElement("p");w.className="bnwarn";w.hidden=true;sx.parentElement.appendChild(w);let tmr;
+  const chk=async()=>{const u=sx.value.trim();if(!u){w.hidden=true;return}const rs=(await fetchUnit(u)).filter(r=>r.status!=="fixed");w.hidden=!rs.length;w.innerHTML=rs.length?"⚠ Unit "+e(u)+" has "+rs.length+" open DVCR"+(rs.length>1?"s":"")+": "+rs.slice(0,2).map(r=>e(r.defect)).join("; "):""};
+  sx.addEventListener("input",()=>{clearTimeout(tmr);tmr=setTimeout(chk,500)});new MutationObserver(()=>{if($("dStat").open)chk()}).observe($("dStat"),{attributes:true,attributeFilter:["open"]})}
+const sb=$("stBus");if(sb&&sb.value){$("bnBus").value=sb.value;lookup(sb.value)}
+})();
 </script>
 </body>
 </html>

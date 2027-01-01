@@ -367,10 +367,10 @@ header{display:flex;align-items:center}
 </section>
 
 <section class="view" id="v-bus">
-  <div class="card" id="bnCard"><div class="row" style="align-items:center"><div style="flex:1"><h3 style="margin:0">Unit notes</h3><p class="small muted" style="margin:4px 0 0">Shop schedule, fluids and DVCRs for a bus</p></div><button class="btn y sm" id="dvNew" style="flex:0 0 auto">New DVCR</button></div>
-    <div class="row" style="gap:8px;margin-top:10px"><input id="bnBus" inputmode="numeric" placeholder="Unit #" autocomplete="off" style="flex:1"><button type="button" class="btn ghost sm" id="bnGo" style="flex:0 0 auto">Look up</button></div>
+  <div class="card" id="bnCard"><div class="row" style="align-items:center"><div style="flex:1"><h3 style="margin:0" id="bnHead">Your bus</h3><p class="small muted" style="margin:4px 0 0" id="bnSub">Shop schedule, fluids and DVCRs</p></div><button class="btn y sm" id="dvNew" style="flex:0 0 auto">New DVCR</button></div>
+    <div class="row" style="gap:8px;margin-top:10px"><input id="bnBus" inputmode="numeric" placeholder="Driving a different bus? Unit #" autocomplete="off" style="flex:1"><button type="button" class="btn ghost sm" id="bnGo" style="flex:0 0 auto">Look up</button></div>
     <div id="unMaint"></div><div id="bnList"></div></div>
-  <p class="small muted">Look up any unit to see its open DVCRs, when the shop wants it in, and the fuel and fluids log. Route notes live on the Runs tab.</p>
+  <p class="small muted">Shows the bus you're signed on with today, or your regular bus. Covering a different bus? Type its unit number above.</p>
 </section>
 <section class="view" id="v-pay">
   <div class="seg" role="group" aria-label="Time or pay" id="paySub" style="margin-bottom:12px"><button data-s="hours" aria-pressed="true">Hours</button><button data-s="money" aria-pressed="false">Pay</button></div>
@@ -413,10 +413,10 @@ header{display:flex;align-items:center}
   <div class="card" style="display:flex;flex-direction:column;gap:8px"><button type="button" class="btn ghost" onclick="openSet()">⚙ Settings</button><button type="button" class="btn ghost" onclick="window.pdVoiceOpen&&pdVoiceOpen()">🔊 Navigation voice</button>
   <button class="btn ghost" id="repBtn" >Report a problem</button>
   </div>
-  <div class="card" id="shopCard" hidden><div class="row" style="align-items:baseline"><h3 style="flex:1 1 auto">Shop view · fleet</h3><button class="btn ghost sm" id="shRef" style="flex:0 0 auto">Refresh</button></div>
+  <div class="card" id="shopCard" hidden><div class="row" style="align-items:baseline"><h3 style="flex:1 1 auto">Shop view · fleet <span class="bntag">Admin only</span></h3><button class="btn ghost sm" id="shRef" style="flex:0 0 auto">Refresh</button></div>
     <p class="small muted" style="margin:4px 0 8px">Every unit drivers have reported on: open DVCRs, service due, last km, fluids. Tap a unit for details.</p>
     <div id="shList"></div><button type="button" class="linkbtn small" id="shDemo" style="margin-top:8px">Show sample fleet (made-up data for a demo)</button></div>
-  <div class="card" id="adminCard" hidden><div class="row" style="align-items:baseline"><h3 style="flex:1 1 auto">All drivers this week</h3><button class="btn ghost sm" id="adRef" style="flex:0 0 auto">Refresh</button></div>
+  <div class="card" id="adminCard" hidden><div class="row" style="align-items:baseline"><h3 style="flex:1 1 auto">All drivers this week <span class="bntag">Admin only</span></h3><button class="btn ghost sm" id="adRef" style="flex:0 0 auto">Refresh</button></div>
     <p class="small muted" style="margin:4px 0 8px">Only you see this (admin). Testers' entries as they log them.</p><div id="adList"></div><h3 style="margin-top:14px">Payroll export</h3><p class="small muted" style="margin:4px 0 8px">Every driver's time for a pay period, laid out like the timesheet portal (Location, Work Type, Unit, Date, Start, End, Hours, Comments). School run time inside the base is left out, the same as the portal.</p>
     <div class="row"><select id="exPer" style="flex:1 1 auto"></select><button class="btn y sm" id="exGo" style="flex:0 0 auto">Download spreadsheet</button></div><p class="small" id="exSt" style="margin:6px 0 0"></p>
     <h3 style="margin-top:14px">Time off requests</h3><div id="adTo"></div><h3 style="margin-top:14px">Problem reports</h3><div id="adRep"></div></div>
@@ -1017,7 +1017,7 @@ $("fPost").addEventListener("submit",async ev=>{ev.preventDefault();const btn=ev
 
 /* ---------- nav ---------- */
 function go(v){if(v==="sheet"){v="pay";paySub("hours")}document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));document.querySelectorAll(".tabs button").forEach(b=>b.toggleAttribute("aria-current",b.dataset.v===v)||b.dataset.v===v&&b.setAttribute("aria-current","page"));
-  if(v==="pay"){renderSheet();renderPay()}if(location.hash.slice(1)!==v)history.replaceState(null,"","#"+v);scrollTo(0,0)}
+  if(v==="pay"){renderSheet();renderPay()}if(v==="bus"){try{const a=active(),l=[...entries].sort((x,y)=>y.start-x.start)[0];window.pdBusShow&&pdBusShow((a&&a.bus)||(l&&startOf(new Date(l.start)).getTime()===startOf(new Date()).getTime()&&l.bus)||cfg.bus||"")}catch(e){}}if(location.hash.slice(1)!==v)history.replaceState(null,"","#"+v);scrollTo(0,0)}
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>go(b.dataset.v));
 addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(["clock","sheet","runs","bus","pay","board"].includes(h))go(h)});
 
@@ -1344,7 +1344,7 @@ let shown=[];
 async function fetchUnit(u){let out=L.filter(r=>r.unit===u);const c=await cloud();if(c){try{const q=await c.fs.collection("dvcr").where("unit","==",u).get();q.forEach(d=>{const x=d.data();if(!out.some(y=>y.id===x.id))out.push(x)})}catch(x){}}
   return out.sort((a,b)=>b.at-a.at)}
 const tag=r=>r.status==="fixed"?'<span class="bntag fix">Fixed</span>':r.sev==="oos"?'<span class="bntag oos">Out of service</span>':'<span class="bntag">Needs attention</span>';
-async function lookup(u){u=(u||"").trim();try{window.pdUnitMaint&&pdUnitMaint(u)}catch(x){}if(!u){$("bnList").innerHTML="";return}$("bnList").innerHTML='<p class="small muted">Looking…</p>';shown=await fetchUnit(u);
+async function lookup(u){u=(u||"").trim();try{window.pdUnitMaint&&pdUnitMaint(u)}catch(x){}if(!u){$("bnList").innerHTML="";return}$("bnList").innerHTML='<p class="small muted">Looking…</p>';$("bnHead").textContent="Unit "+u;shown=await fetchUnit(u);
   $("bnList").innerHTML=shown.length?shown.map((r,i)=>'<div class="bn" data-i="'+i+'"><div><b>'+e(r.defect)+'</b><span class="small muted">'+e(dstr(r.date))+' · '+e(r.name)+(r.shop?' · Shop: '+e(r.shop):'')+'</span></div>'+tag(r)+'</div>').join(""):'<p class="small muted" style="margin:10px 0 0">No DVCRs on file for unit '+e(u)+'.</p>'}
 $("bnGo").onclick=()=>lookup($("bnBus").value);$("bnBus").addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();lookup($("bnBus").value)}});
 $("bnList").onclick=ev=>{const d=ev.target.closest(".bn");if(d)view(shown[+d.dataset.i])};
@@ -1375,7 +1375,7 @@ $("dvvShare").onclick=async()=>{if(!cur)return;const blob=await formImage(cur);c
 const sx=$("sxBus");if(sx){const w=document.createElement("p");w.className="bnwarn";w.hidden=true;sx.parentElement.appendChild(w);let tmr;
   const chk=async()=>{const u=sx.value.trim();if(!u){w.hidden=true;return}const rs=(await fetchUnit(u)).filter(r=>r.status!=="fixed");let m=[];try{m=window.pdUnitWarn?await pdUnitWarn(u):[]}catch(x){}if(rs.length)m.push("Unit "+e(u)+" has "+rs.length+" open DVCR"+(rs.length>1?"s":"")+": "+rs.slice(0,2).map(r=>e(r.defect)).join("; "));w.hidden=!m.length;w.innerHTML=m.map(x=>"⚠ "+x).join("<br>")};
   sx.addEventListener("input",()=>{clearTimeout(tmr);tmr=setTimeout(chk,500)});new MutationObserver(()=>{if($("dStat").open)chk()}).observe($("dStat"),{attributes:true,attributeFilter:["open"]})}
-const sb=$("stBus");if(sb&&sb.value){$("bnBus").value=sb.value;lookup(sb.value)}
+window.pdBusShow=u=>{if(!u)return;if($("bnBus").value&&$("bnBus").value!==u&&$("bnBus").dataset.auto!=="1")return;$("bnBus").value=u;$("bnBus").dataset.auto="1";lookup(u)};$("bnBus").addEventListener("input",()=>{$("bnBus").dataset.auto="0"});
 })();
 </script>
 <script>

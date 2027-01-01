@@ -160,6 +160,7 @@ textarea{min-height:80px}
 #nav.dark .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6)}#nav.dark #nvMap{background:#111}#nav.dark .nv-top{background:#14532d}
 .nv-stop{background:var(--y);color:var(--yink);padding:8px 14px}
 .nv-stop b{font-family:"Barlow Condensed";font-size:24px;margin-right:8px}
+.tabs button{font-size:11px}
 .nv-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 56px;gap:8px;background:#0b0c0e;padding:8px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
 .nv-bar button{min-height:56px;border:0;border-radius:12px;background:#2d3138;color:#fff;font-weight:700;font-size:16px}
 .nv-bar .end{background:#c62d1f}
@@ -287,9 +288,6 @@ header{display:flex;align-items:center}
     <div class="stat"><b id="sWeek">0.00</b><span>hours this week</span></div>
     <div class="stat"><b id="sKm">0</b><span>km this week</span></div>
   </div>
-  <div class="card" id="bnCard"><div class="row" style="align-items:center"><div style="flex:1"><h3 style="margin:0">Unit notes</h3><p class="small muted" style="margin:4px 0 0">Shop schedule, fluids and DVCRs for a bus</p></div><button class="btn y sm" id="dvNew" style="flex:0 0 auto">New DVCR</button></div>
-    <div class="row" style="gap:8px;margin-top:10px"><input id="bnBus" inputmode="numeric" placeholder="Unit #" autocomplete="off" style="flex:1"><button type="button" class="btn ghost sm" id="bnGo" style="flex:0 0 auto">Look up</button></div>
-    <div id="unMaint"></div><div id="bnList"></div></div>
   <div class="card" id="baseCard"><div class="row" style="align-items:baseline"><h3 style="flex:1 1 auto">School run today</h3><b id="baseNum" class="big" style="flex:0 0 auto;font-size:26px"></b></div>
     <div style="height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin:8px 0 6px;display:flex"><i id="baseBar" style="background:var(--y);display:block"></i><i id="otBar" style="background:var(--red);display:block"></i></div>
     <p class="small muted" id="baseTxt" style="margin:0"></p></div>
@@ -300,30 +298,6 @@ header{display:flex;align-items:center}
   <p class="small muted" id="storeNote"></p>
 </section>
 
-<section class="view" id="v-sheet">
-  <div class="pager"><button id="prevP" aria-label="Previous period">‹</button><div class="lbl" id="pLbl"></div><button id="nextP" aria-label="Next period">›</button></div>
-  <div class="row" style="align-items:center;margin-bottom:12px">
-    <div class="seg" role="group" aria-label="Period length" style="flex:0 0 auto"><button id="len1" aria-pressed="true">1 week</button><button id="len2" aria-pressed="false">2 weeks</button></div>
-    <button class="btn ghost sm" id="copySheet" style="flex:0 0 auto">Copy</button>
-    <button class="btn ghost sm" id="dlSheet" style="flex:0 0 auto" hidden>Download CSV</button>
-  </div>
-  <div class="stats">
-    <div class="stat"><b id="pHrs">0.00</b><span>hours</span></div>
-    <div class="stat"><b id="pDays">0</b><span>days worked</span></div>
-    <div class="stat"><b id="pKm">0</b><span>km driven</span></div>
-  </div>
-  <div class="card"><h3>By pay code</h3><div class="bytype" id="byType"></div></div>
-  <div class="card"><h3>Ready for the portal</h3><p class="small muted" style="margin:4px 0 8px">Only what you have to log: school run time past your base (worked out for you) and any other work. Laid out like the Timesheet Entry form. Copy a day, put it in, then tick Entered.</p><div id="portal"></div></div>
-  <div class="card"><h3>Every entry</h3><div id="sheetDays"></div></div>
-  <div class="card" id="shopCard" hidden><div class="row" style="align-items:baseline"><h3 style="flex:1 1 auto">Shop view · fleet</h3><button class="btn ghost sm" id="shRef" style="flex:0 0 auto">Refresh</button></div>
-    <p class="small muted" style="margin:4px 0 8px">Every unit drivers have reported on: open DVCRs, service due, last km, fluids. Tap a unit for details.</p>
-    <div id="shList"></div><button type="button" class="linkbtn small" id="shDemo" style="margin-top:8px">Show sample fleet (made-up data for a demo)</button></div>
-  <div class="card" id="adminCard" hidden><div class="row" style="align-items:baseline"><h3 style="flex:1 1 auto">All drivers this week</h3><button class="btn ghost sm" id="adRef" style="flex:0 0 auto">Refresh</button></div>
-    <p class="small muted" style="margin:4px 0 8px">Only you see this (admin). Testers' entries as they log them.</p><div id="adList"></div><h3 style="margin-top:14px">Payroll export</h3><p class="small muted" style="margin:4px 0 8px">Every driver's time for a pay period, laid out like the timesheet portal (Location, Work Type, Unit, Date, Start, End, Hours, Comments). School run time inside the base is left out, the same as the portal.</p>
-    <div class="row"><select id="exPer" style="flex:1 1 auto"></select><button class="btn y sm" id="exGo" style="flex:0 0 auto">Download spreadsheet</button></div><p class="small" id="exSt" style="margin:6px 0 0"></p>
-    <h3 style="margin-top:14px">Time off requests</h3><div id="adTo"></div><h3 style="margin-top:14px">Problem reports</h3><div id="adRep"></div></div>
-  <button class="btn ghost" id="repBtn" style="width:100%;margin-bottom:14px">Report a problem</button>
-</section>
 
 <section class="view" id="v-runs">
   <div id="runPick">
@@ -387,7 +361,32 @@ header{display:flex;align-items:center}
   </div>
 </section>
 
+<section class="view" id="v-bus">
+  <div class="card" id="bnCard"><div class="row" style="align-items:center"><div style="flex:1"><h3 style="margin:0">Unit notes</h3><p class="small muted" style="margin:4px 0 0">Shop schedule, fluids and DVCRs for a bus</p></div><button class="btn y sm" id="dvNew" style="flex:0 0 auto">New DVCR</button></div>
+    <div class="row" style="gap:8px;margin-top:10px"><input id="bnBus" inputmode="numeric" placeholder="Unit #" autocomplete="off" style="flex:1"><button type="button" class="btn ghost sm" id="bnGo" style="flex:0 0 auto">Look up</button></div>
+    <div id="unMaint"></div><div id="bnList"></div></div>
+  <p class="small muted">Look up any unit to see its open DVCRs, when the shop wants it in, and the fuel and fluids log. Route notes live on the Runs tab.</p>
+</section>
 <section class="view" id="v-pay">
+  <div class="seg" role="group" aria-label="Time or pay" id="paySub" style="margin-bottom:12px"><button data-s="hours" aria-pressed="true">Hours</button><button data-s="money" aria-pressed="false">Pay</button></div>
+  <div id="ps-hours">
+
+  <div class="pager"><button id="prevP" aria-label="Previous period">‹</button><div class="lbl" id="pLbl"></div><button id="nextP" aria-label="Next period">›</button></div>
+  <div class="row" style="align-items:center;margin-bottom:12px">
+    <div class="seg" role="group" aria-label="Period length" style="flex:0 0 auto"><button id="len1" aria-pressed="true">1 week</button><button id="len2" aria-pressed="false">2 weeks</button></div>
+    <button class="btn ghost sm" id="copySheet" style="flex:0 0 auto">Copy</button>
+    <button class="btn ghost sm" id="dlSheet" style="flex:0 0 auto" hidden>Download CSV</button>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="pHrs">0.00</b><span>hours</span></div>
+    <div class="stat"><b id="pDays">0</b><span>days worked</span></div>
+    <div class="stat"><b id="pKm">0</b><span>km driven</span></div>
+  </div>
+  <div class="card"><h3>By pay code</h3><div class="bytype" id="byType"></div></div>
+  <div class="card"><h3>Ready for the portal</h3><p class="small muted" style="margin:4px 0 8px">Only what you have to log: school run time past your base (worked out for you) and any other work. Laid out like the Timesheet Entry form. Copy a day, put it in, then tick Entered.</p><div id="portal"></div></div>
+  <div class="card"><h3>Every entry</h3><div id="sheetDays"></div></div>
+  </div>
+  <div id="ps-money" hidden>
   <div class="pager"><button id="pyPrev" aria-label="Previous pay period">‹</button><div class="lbl" id="pyLbl"></div><button id="pyNext" aria-label="Next pay period">›</button></div>
   <div class="card clock" style="margin-top:12px"><div class="state">Estimated pay this period, before deductions</div><div class="timer" id="pyGross">$0.00</div><div class="since" id="pyHrs"></div><div class="since" id="pyDay"></div></div>
   <div class="card"><h3>Where it comes from</h3><div class="bytype" id="pyBy"></div><p class="small muted" id="pyNote" style="margin:8px 0 0"></p></div>
@@ -399,20 +398,32 @@ header{display:flex;align-items:center}
   <a class="btn dark" id="ukgBtn" href="https://play.google.com/store/apps/details?id=com.ukg.oneapp" target="_blank" rel="noopener" style="width:100%;margin-bottom:10px;display:flex;align-items:center;justify-content:center;text-decoration:none">Open UKG</a>
   <button class="btn ghost" id="pySet" style="width:100%;margin-bottom:14px">Pay rates and pay period</button>
   <p class="small muted">In the full version, Prairie's payroll fills this in: real stubs, T4s and time off balances, so drivers don't need UKG.</p>
+  </div>
 </section>
 <section class="view" id="v-board">
   <div class="row" style="align-items:center"><h2 style="margin:0">News and training</h2><button class="btn ghost sm" id="newPost" style="flex:0 0 auto" hidden>+ Post</button></div>
   <div class="seg" role="group" aria-label="Filter posts" style="margin:12px 0"><button data-f="all" aria-pressed="true">All</button><button data-f="news" aria-pressed="false">News</button><button data-f="training" aria-pressed="false">Training</button></div>
   <div class="card" id="posts"><p class="muted">Loading posts…</p></div>
+  <h2 style="margin:20px 0 8px">More</h2>
+  <div class="card" style="display:flex;flex-direction:column;gap:8px"><button type="button" class="btn ghost" onclick="openSet()">⚙ Settings</button><button type="button" class="btn ghost" onclick="window.pdVoiceOpen&&pdVoiceOpen()">🔊 Navigation voice</button>
+  <button class="btn ghost" id="repBtn" >Report a problem</button>
+  </div>
+  <div class="card" id="shopCard" hidden><div class="row" style="align-items:baseline"><h3 style="flex:1 1 auto">Shop view · fleet</h3><button class="btn ghost sm" id="shRef" style="flex:0 0 auto">Refresh</button></div>
+    <p class="small muted" style="margin:4px 0 8px">Every unit drivers have reported on: open DVCRs, service due, last km, fluids. Tap a unit for details.</p>
+    <div id="shList"></div><button type="button" class="linkbtn small" id="shDemo" style="margin-top:8px">Show sample fleet (made-up data for a demo)</button></div>
+  <div class="card" id="adminCard" hidden><div class="row" style="align-items:baseline"><h3 style="flex:1 1 auto">All drivers this week</h3><button class="btn ghost sm" id="adRef" style="flex:0 0 auto">Refresh</button></div>
+    <p class="small muted" style="margin:4px 0 8px">Only you see this (admin). Testers' entries as they log them.</p><div id="adList"></div><h3 style="margin-top:14px">Payroll export</h3><p class="small muted" style="margin:4px 0 8px">Every driver's time for a pay period, laid out like the timesheet portal (Location, Work Type, Unit, Date, Start, End, Hours, Comments). School run time inside the base is left out, the same as the portal.</p>
+    <div class="row"><select id="exPer" style="flex:1 1 auto"></select><button class="btn y sm" id="exGo" style="flex:0 0 auto">Download spreadsheet</button></div><p class="small" id="exSt" style="margin:6px 0 0"></p>
+    <h3 style="margin-top:14px">Time off requests</h3><div id="adTo"></div><h3 style="margin-top:14px">Problem reports</h3><div id="adRep"></div></div>
 </section>
 </main>
 
 <nav class="tabs" aria-label="Sections">
   <button data-v="clock" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Clock</button>
-  <button data-v="sheet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 2v4M16 2v4M4 10h16M8 14h3M8 17h6"/></svg>Timesheet</button>
-  <button data-v="runs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M3 11h18M7 17v2M17 17v2M7 8h2M11 8h2M15 8h2"/></svg>Runs</button>
-  <button data-v="pay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.5" r="2.6"/><path d="M6 10v5M18 10v5"/></svg>Pay</button>
-  <button data-v="board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 5h16v12H8l-4 3z"/><path d="M8 9h8M8 13h5"/></svg>News</button>
+  <button data-v="runs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 20c0-4 12-4 12-8s-8-4-8-7"/><circle cx="10" cy="4" r="1.6"/><circle cx="6" cy="20" r="1.6"/></svg>Runs</button>
+  <button data-v="bus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M3 11h18M7 17v2M17 17v2M7 8h2M11 8h2M15 8h2"/></svg>Bus</button>
+  <button data-v="pay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.5" r="2.6"/><path d="M6 10v5M18 10v5"/></svg>Time &amp; pay</button>
+  <button data-v="board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 5h16v12H8l-4 3z"/><path d="M8 9h8M8 13h5"/></svg>More</button>
 </nav>
 
 <dialog id="dStart"><form method="dialog" id="fStart">
@@ -993,14 +1004,14 @@ $("fPost").addEventListener("submit",async ev=>{ev.preventDefault();const btn=ev
   try{await db.doc("posts/"+id).set(p);toast("Posted")}catch(e){toast("Only the app owner can post right now")}});
 
 /* ---------- nav ---------- */
-function go(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));document.querySelectorAll(".tabs button").forEach(b=>b.toggleAttribute("aria-current",b.dataset.v===v)||b.dataset.v===v&&b.setAttribute("aria-current","page"));
-  if(v==="sheet")renderSheet();if(v==="pay")renderPay();if(location.hash.slice(1)!==v)history.replaceState(null,"","#"+v);scrollTo(0,0)}
+function go(v){if(v==="sheet"){v="pay";paySub("hours")}document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));document.querySelectorAll(".tabs button").forEach(b=>b.toggleAttribute("aria-current",b.dataset.v===v)||b.dataset.v===v&&b.setAttribute("aria-current","page"));
+  if(v==="pay"){renderSheet();renderPay()}if(location.hash.slice(1)!==v)history.replaceState(null,"","#"+v);scrollTo(0,0)}
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>go(b.dataset.v));
-addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(["clock","sheet","runs","pay","board"].includes(h))go(h)});
+addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(["clock","sheet","runs","bus","pay","board"].includes(h))go(h)});
 
-function render(){renderClock();renderBase();renderToday();if($("v-sheet").classList.contains("on"))renderSheet()}
+function render(){renderClock();renderBase();renderToday();if($("v-pay").classList.contains("on"))renderSheet()}
 render();
-{const h=location.hash.slice(1);if(["sheet","runs","pay","board"].includes(h))setTimeout(()=>go(h),0)}
+{const h=location.hash.slice(1);if(["sheet","runs","bus","pay","board"].includes(h))setTimeout(()=>go(h),0)}
 
 /* ---------- route to Google Maps ---------- */
 const GM_LS="pd_quick_routes",GM_PER=10;
@@ -1209,7 +1220,7 @@ $("stSkin").onchange=$("stMode").onchange=$("stCo").onchange=()=>{look.style=$("
 let hdName="";
 function hdSet(v){const app=/prairie|bus/.test(document.documentElement.dataset.skin||"");$("hdTitle").hidden=!app;$("hdSub").hidden=!app;if(!app)return;
   v=v||(document.querySelector(".view.on")?.id||"v-clock").slice(2);const h=new Date().getHours(),g=h<12?"Good morning":h<17?"Good afternoon":"Good evening";
-  const T={clock:g+(hdName?", "+hdName:""),sheet:"Timesheet",runs:"Runs",pay:"Pay",board:"News and training"};$("hdTitle").textContent=T[v]||"";
+  const T={clock:g+(hdName?", "+hdName:""),sheet:"Time and pay",runs:"Runs",bus:"Bus",pay:"Time and pay",board:"More"};$("hdTitle").textContent=T[v]||"";
   $("hdSub").textContent=v==="clock"?(look.co==="Pacific Western"?"Pacific Western":look.co+(look.co==="Prairie"?" Bus Lines":""))+" · Bus driver":""}
 document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>hdSet(b.dataset.v)));
 window.PDCLOUD?.user().then(u=>{hdName=(u.displayName||"").split(" ")[0];hdSet();const w=document.querySelector(".whob");if(w&&/prairie|bus/.test(document.documentElement.dataset.skin)){const n=(u.displayName||u.email||"?").trim();w.textContent=n.split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase();w.title="Signed in as "+n+". Tap to sign out."}});
@@ -1438,6 +1449,10 @@ if(window.PDCLOUD){PDCLOUD.user().then(u=>{$("mnWho").textContent=u.displayName|
   $("mnOut").onclick=()=>{m.close();if(confirm("Sign out of the app on this phone?"))PDCLOUD.signOut()};
   const w=$("who");const fix=()=>{const b=w.querySelector(".whob");if(b&&!b.dataset.menu){b.dataset.menu=1;b.onclick=open}};fix();new MutationObserver(fix).observe(w,{childList:true})}).catch(()=>{})}
 })();
+</script>
+<script>
+function paySub(s){document.querySelectorAll("#paySub button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===s));document.getElementById("ps-hours").hidden=s!=="hours";document.getElementById("ps-money").hidden=s!=="money"}
+document.querySelectorAll("#paySub button").forEach(b=>b.onclick=()=>paySub(b.dataset.s));
 </script>
 </body>
 </html>

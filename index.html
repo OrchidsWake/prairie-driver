@@ -160,7 +160,7 @@ textarea{min-height:80px}
 #nav.dark .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6)}#nav.dark #nvMap{background:#111}#nav.dark .nv-top{background:#14532d}
 .nv-stop{background:var(--y);color:var(--yink);padding:8px 14px}
 .nv-stop b{font-family:"Barlow Condensed";font-size:24px;margin-right:8px}
-.nv-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;background:#0b0c0e;padding:8px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.nv-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 56px;gap:8px;background:#0b0c0e;padding:8px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
 .nv-bar button{min-height:56px;border:0;border-radius:12px;background:#2d3138;color:#fff;font-weight:700;font-size:16px}
 .nv-bar .end{background:#c62d1f}
 .nv-pin{background:var(--y);color:#16181b;border:3px solid #16181b;border-radius:50%;font:800 14px/24px Barlow,sans-serif;text-align:center}
@@ -247,7 +247,7 @@ html:is([data-skin=prairie],[data-skin=prairie-dark],[data-skin=bus],[data-skin=
 /* status colours, every look: off grey, on duty green, driving yellow */
 html .st.off{background:#3a3b41!important;color:#f1efe9!important}html .st.on{background:#1f8a4c!important;color:#fff!important}html .st.dr{background:#f5b800!important;color:#17181b!important}
 html .status-on .dot{background:#3fcf7a;box-shadow:0 0 0 4px #3fcf7a33}html .status-dr .dot{background:#f5b800;box-shadow:0 0 0 4px #f5b80033}
-#dSet input[type=checkbox],#dSet input[type=range]{accent-color:var(--acc,#f5b800)}
+#dVoice input[type=checkbox],#dVoice input[type=range]{accent-color:var(--acc,#f5b800)}
 .spbus{margin-top:12px;border:2px solid var(--line);border-radius:18px 18px 10px 10px;padding:10px 8px;background:var(--soft)}
 .spfront{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin:0 4px 8px}
 .sprow{display:grid;grid-template-columns:22px 1fr 1fr 14px 1fr 1fr;gap:5px;margin-bottom:5px;align-items:stretch}
@@ -267,10 +267,12 @@ html .status-on .dot{background:#3fcf7a;box-shadow:0 0 0 4px #3fcf7a33}html .sta
 .unbox .btn.ghost{background:var(--card)!important}.unlog{font-size:13.5px;padding:5px 0;border-top:1px solid var(--line)}
 .shu{display:grid;grid-template-columns:70px 1fr auto;gap:10px;align-items:center;border-top:1px solid var(--line);padding:10px 0;cursor:pointer}.shu b.u{font-size:20px}
 .shu .s{font-size:12.5px;color:var(--mute)}.shdv{border-top:1px solid var(--line);padding:8px 0;font-size:14px}
+#hdGear{margin-left:auto;margin-right:8px;width:44px;height:44px;border-radius:50%;border:0;background:var(--soft,#eee);color:var(--ink,#222);font-size:20px;flex:0 0 auto;align-self:center}
+header{display:flex;align-items:center}
 </style>
 </head>
 <body>
-<header><h1><span id="hdTitle"></span><span class="co" id="coName">Prairie</span><span class="co"> Driver </span><span class="beta">BETA</span><span id="hdSub" hidden></span></h1><div class="who" id="who"></div></header>
+<header><h1><span id="hdTitle"></span><span class="co" id="coName">Prairie</span><span class="co"> Driver </span><span class="beta">BETA</span><span id="hdSub" hidden></span></h1><button type="button" id="hdGear" aria-label="Settings">⚙</button><div class="who" id="who"></div></header>
 <main>
 <section class="view on" id="v-clock">
   <div class="card clock" id="clockCard">
@@ -334,6 +336,7 @@ html .status-on .dot{background:#3fcf7a;box-shadow:0 0 0 4px #3fcf7a33}html .sta
       <label class="btn ghost sm" for="rfIn" style="display:flex;align-items:center;justify-content:center;cursor:pointer">Load a runs file</label>
       <input id="rfIn" type="file" accept=".json,application/json" hidden>
       <div id="rfList"></div></div>
+    <button type="button" class="btn ghost sm" id="rnVoice" style="margin:0 0 10px" onclick="window.pdVoiceOpen&&pdVoiceOpen()">🔊 Voice settings</button>
     <h2>Pick your run</h2>
     <p class="muted small" style="margin-top:-4px">Latest turn by turns. Covering a run as a spare? Pick it here and use drive mode to have each step read out.</p>
     <div class="runs" id="runList"></div>
@@ -491,14 +494,8 @@ html .status-on .dot{background:#3fcf7a;box-shadow:0 0 0 4px #3fcf7a33}html .sta
   <label for="fxTxt">What was done</label><input id="fxTxt" autocomplete="off" placeholder="e.g. Replaced ABS sensor, left rear">
   <label for="fxMech">Mechanic</label><input id="fxMech" autocomplete="off">
   <div class="row" style="margin-top:14px"><button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn y" value="ok">Mark fixed</button></div></form></dialog>
-<dialog id="dSet"><form method="dialog" id="fSet">
-  <h3>Settings</h3>
-  <p class="muted small" style="margin:0">This fills in automatically when you sign on. Spare drivers can leave it blank.</p>
-  <label for="stRoute">Regular run</label><select id="stRoute"></select>
-  <div class="grid2"><div><label for="stSkin">App look</label><select id="stSkin"><option value="bus">School bus yellow</option><option value="prairie">Prairie red</option><option value="classic">Original</option></select></div>
-  <div><label for="stMode">Light or dark</label><select id="stMode"><option value="auto">Match my phone</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div>
-  <label for="stCo">Company</label><select id="stCo"><option>Prairie</option><option>Southland</option><option>Cold Lake</option><option>McCluskey</option><option>Montgomery</option><option>Pacific Western</option></select>
-  <h3 style="margin:18px 0 0;font-size:17px">Navigation voice</h3>
+<dialog id="dVoice"><form method="dialog"><h3>Navigation voice</h3>
+  
   <label for="vcVoice">Voice</label><select id="vcVoice"><option value="">Automatic</option></select>
   <div class="grid2"><div><label for="vcRate">Speed</label><select id="vcRate"><option value="0.8">Slow</option><option value="0.9">A bit slower</option><option value="1">Normal</option><option value="1.15">A bit faster</option><option value="1.3">Fast</option></select></div>
   <div><label for="vcVol">Volume</label><input id="vcVol" type="range" min="0.2" max="1" step="0.1" style="width:100%;margin-top:10px"></div></div>
@@ -506,6 +503,21 @@ html .status-on .dot{background:#3fcf7a;box-shadow:0 0 0 4px #3fcf7a33}html .sta
   <label style="display:flex;gap:10px;align-items:center;margin-top:8px;font-weight:500"><input type="checkbox" id="vcEarly" style="width:22px;height:22px"> Earlier turn warnings (800 m, good for highways)</label>
   <label style="display:flex;gap:10px;align-items:center;margin-top:8px;font-weight:500"><input type="checkbox" id="vcStops" style="width:22px;height:22px"> Call out stops</label>
   <button type="button" class="btn ghost sm" id="vcTest" style="margin-top:10px">🔊 Test voice</button>
+  <div class="row" style="margin-top:16px"><button class="btn y" value="ok">Done</button></div></form></dialog>
+<dialog id="dMenu"><form method="dialog"><h3 id="mnWho">Menu</h3>
+  <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+  <button type="button" class="btn ghost" id="mnSet">⚙ Settings</button>
+  <button type="button" class="btn ghost" id="mnVoice">🔊 Navigation voice</button>
+  <button type="button" class="btn ghost" id="mnOut" hidden>Sign out</button>
+  <button class="btn y" value="cancel">Close</button></div></form></dialog>
+<dialog id="dSet"><form method="dialog" id="fSet">
+  <h3>Settings</h3>
+  <p class="muted small" style="margin:0">This fills in automatically when you sign on. Spare drivers can leave it blank.</p>
+  <label for="stRoute">Regular run</label><select id="stRoute"></select>
+  <div class="grid2"><div><label for="stSkin">App look</label><select id="stSkin"><option value="bus">School bus yellow</option><option value="prairie">Prairie red</option><option value="classic">Original</option></select></div>
+  <div><label for="stMode">Light or dark</label><select id="stMode"><option value="auto">Match my phone</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div>
+  <label for="stCo">Company</label><select id="stCo"><option>Prairie</option><option>Southland</option><option>Cold Lake</option><option>McCluskey</option><option>Montgomery</option><option>Pacific Western</option></select>
+  <button type="button" class="btn ghost sm" id="stVoice" style="margin-top:14px">🔊 Navigation voice settings</button>
   <label for="stBus">Regular bus #</label><input id="stBus" inputmode="numeric" autocomplete="off">
   <label for="stLoc">Location (for the timesheet)</label><select id="stLoc"></select>
   <label for="stBase">School run base pay (hours per day)</label><input id="stBase" type="number" min="0" max="12" step="0.25" inputmode="decimal">
@@ -1245,7 +1257,7 @@ function save(){PDV.set({uri:$("vcVoice").value,rate:+$("vcRate").value,vol:+$("
 ["vcVoice","vcRate","vcVol","vcChime","vcEarly","vcStops"].forEach(id=>$(id).addEventListener("change",save));
 $("vcTest").onclick=()=>{save();PDV.say("In 400 metres, turn left onto Gaetz Avenue")};
 fill();try{speechSynthesis.addEventListener("voiceschanged",fill)}catch(e){}
-const d=$("dSet");new MutationObserver(()=>{if(d.open)fill()}).observe(d,{attributes:true,attributeFilter:["open"]});
+const d=$("dVoice");new MutationObserver(()=>{if(d.open)fill()}).observe(d,{attributes:true,attributeFilter:["open"]});window.pdVoiceOpen=()=>d.showModal();$("stVoice").onclick=()=>d.showModal();
 })();
 </script>
 <div id="spPrintOut"></div>
@@ -1417,6 +1429,15 @@ let fixR=null;$("shuBody").onclick=ev=>{const b=ev.target.closest("[data-fix]");
 $("fFix").addEventListener("submit",async ev=>{if(ev.submitter?.value!=="ok"||!fixR)return;fixR.status="fixed";fixR.shop=$("fxTxt").value.trim();fixR.mech=$("fxMech").value.trim();
   if(!demo&&fs&&fixR._id){try{await fs.collection("dvcr").doc(fixR._id).update({status:"fixed",shop:fixR.shop,mech:fixR.mech,fixedAt:Date.now()})}catch(x){}}render();openUnit(cur)});
 init()})();
+</script>
+<script>
+(function(){const $=id=>document.getElementById(id),m=$("dMenu");
+const open=()=>{m.showModal()};$("hdGear").onclick=open;
+$("mnSet").onclick=()=>{m.close();openSet()};$("mnVoice").onclick=()=>{m.close();window.pdVoiceOpen&&pdVoiceOpen()};
+if(window.PDCLOUD){PDCLOUD.user().then(u=>{$("mnWho").textContent=u.displayName||u.email||"Menu";$("mnOut").hidden=false;
+  $("mnOut").onclick=()=>{m.close();if(confirm("Sign out of the app on this phone?"))PDCLOUD.signOut()};
+  const w=$("who");const fix=()=>{const b=w.querySelector(".whob");if(b&&!b.dataset.menu){b.dataset.menu=1;b.onclick=open}};fix();new MutationObserver(fix).observe(w,{childList:true})}).catch(()=>{})}
+})();
 </script>
 </body>
 </html>

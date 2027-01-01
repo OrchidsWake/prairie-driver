@@ -87,7 +87,8 @@ function ui(){if($("nav"))return;const d=document.createElement("div");d.id="nav
 <div class="nv-top"><div class="nv-ar" id="nvAr">⬆</div><div class="nv-tx"><b id="nvDist"></b><span id="nvIns">Getting your location…</span></div></div>
 <div id="nvMap"></div>
 <div class="nv-stop" id="nvStop"></div>
-<div class="nv-bar"><button id="nvMute">🔊 Voice</button><button id="nvView">Whole route</button><button id="nvRep">Repeat</button><button id="nvEnd" class="end">End</button></div>`;document.body.appendChild(d);
+<div class="nv-bar"><button id="nvMute">🔊 Voice</button><button id="nvView">Whole route</button><button id="nvRep">Repeat</button><button id="nvVset" aria-label="Voice settings">⚙</button><button id="nvEnd" class="end">End</button></div>`;document.body.appendChild(d);
+  $("nvVset").onclick=()=>{window.pdVoiceOpen&&pdVoiceOpen()};
   $("nvMute").onclick=()=>{muted=!muted;$("nvMute").textContent=muted?"🔇 Muted":"🔊 Voice";if(muted)try{speechSynthesis.cancel()}catch(e){}};
   $("nvView").onclick=()=>{follow=!follow;$("nvView").textContent=follow?"Whole route":"Follow me";if(!follow&&lay.route)map.fitBounds(lay.route.getBounds(),{padding:[30,30]});else if(lastFix)map.setView(lastFix,17)};
   $("nvRep").onclick=()=>{const m=nextMan();if(m)speak(m.d-lastD>80?"In "+sayDist(m.d-lastD)+", "+lc(instr(m)):instr(m))};

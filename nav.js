@@ -66,12 +66,20 @@ let muted=false,voiceObj=null;
 const PDV=window.PDV={get(){let s={};try{s=JSON.parse(localStorage.getItem("pd_voice")||"{}")}catch(e){}return Object.assign({uri:"",rate:1,vol:1,chime:true,early:false,stops:true},s)},
   set(s){try{localStorage.setItem("pd_voice",JSON.stringify(s))}catch(e){}pickVoice()},
   voices(){try{return speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang))}catch(e){return[]}},
-  pick(){const s=PDV.get(),v=PDV.voices();return (s.uri&&(v.find(x=>x.voiceURI===s.uri)||v.find(x=>x.name===s.uri)))||v.find(x=>/en[-_]CA/i.test(x.lang))||v.find(x=>/en[-_](US|GB)/i.test(x.lang))||v[0]||null},
+  pick(){const s=PDV.get(),v=PDV.voices();return (s.uri&&!/^app:/.test(s.uri)&&(v.find(x=>x.voiceURI===s.uri)||v.find(x=>x.name===s.uri)))||v.find(x=>/en[-_]CA/i.test(x.lang))||v.find(x=>/en[-_](US|GB)/i.test(x.lang))||v[0]||null},
   ac:null,chime(){try{const A=PDV.ac||(PDV.ac=new (window.AudioContext||window.webkitAudioContext)());const t0=A.currentTime,s=PDV.get();[[880,0],[1320,.14]].forEach(([f,d])=>{const o=A.createOscillator(),g=A.createGain();o.frequency.value=f;o.type="sine";g.gain.setValueAtTime(0,t0+d);g.gain.linearRampToValueAtTime(.25*s.vol,t0+d+.02);g.gain.exponentialRampToValueAtTime(.001,t0+d+.25);o.connect(g).connect(A.destination);o.start(t0+d);o.stop(t0+d+.3)})}catch(e){}},
-  say(t,opt){opt=opt||{};try{const s=PDV.get(),u=new SpeechSynthesisUtterance(t),v=PDV.pick();if(v){u.voice=v;u.lang=v.lang}else u.lang="en-CA";u.rate=s.rate*(opt.rate||1);u.volume=s.vol;speechSynthesis.cancel();
+  ac2(){return PDV.ac||(PDV.ac=new (window.AudioContext||window.webkitAudioContext)())},
+  appOn:false,
+  say(t,opt){opt=opt||{};const s0=PDV.get();
+    if(/^app:/.test(s0.uri)&&window.PDTTS&&PDV.appOn){try{speechSynthesis.cancel()}catch(e){}
+      PDTTS.speak(t,{voice:s0.uri.slice(4),rate:s0.rate*(opt.rate||1),vol:s0.vol,ac:PDV.ac2(),before:s0.chime&&opt.chime!==false?()=>{PDV.chime();return new Promise(r=>setTimeout(r,380))}:null})
+        .catch(()=>{PDV.appOn=false;PDV.phoneSay(t,opt)});return}
+    PDV.phoneSay(t,opt)},
+  phoneSay(t,opt){opt=opt||{};try{const s=PDV.get(),u=new SpeechSynthesisUtterance(t),v=PDV.pick();if(v){u.voice=v;u.lang=v.lang}else u.lang="en-CA";u.rate=s.rate*(opt.rate||1);u.volume=s.vol;speechSynthesis.cancel();
     if(s.chime&&opt.chime!==false){PDV.chime();setTimeout(()=>speechSynthesis.speak(u),380)}else speechSynthesis.speak(u)}catch(e){}}};
 function pickVoice(){voiceObj=PDV.pick()}
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+setTimeout(()=>{try{window.PDTTS&&PDTTS.isReady().then(r=>{PDV.appOn=r})}catch(e){}},0);
 function speak(t,opt){NAV.log.push(t);if(muted)return;PDV.say(t,opt)}
 
 /* ---- instruction text ---- */
@@ -89,7 +97,7 @@ function ui(){if($("nav"))return;const d=document.createElement("div");d.id="nav
 <div class="nv-stop" id="nvStop"></div>
 <div class="nv-bar"><button id="nvMute">Voice</button><button id="nvView">Whole route</button><button id="nvRep">Repeat</button><button id="nvVset" aria-label="Voice settings">⚙</button><button id="nvEnd" class="end">End</button></div>`;document.body.appendChild(d);
   $("nvVset").onclick=()=>{window.pdVoiceOpen&&pdVoiceOpen()};
-  $("nvMute").onclick=()=>{muted=!muted;$("nvMute").textContent=muted?"Muted":"Voice";if(muted)try{speechSynthesis.cancel()}catch(e){}};
+  $("nvMute").onclick=()=>{muted=!muted;$("nvMute").textContent=muted?"Muted":"Voice";if(muted)try{speechSynthesis.cancel();window.PDTTS&&PDTTS.stop()}catch(e){}};
   $("nvView").onclick=()=>{follow=!follow;setRot(rot);$("nvView").textContent=follow?"Whole route":"Follow me";if(!follow&&lay.route)map.fitBounds(lay.route.getBounds(),{padding:[30,30]});else if(lastFix)map.setView(lastFix,17)};
   $("nvRep").onclick=()=>{const m=nextMan();if(m)speak(m.d-lastD>80?"In "+sayDist(m.d-lastD)+", "+lc(instr(m)):instr(m))};
   $("nvEnd").onclick=()=>NAV.stop();}
@@ -162,7 +170,7 @@ NAV.start=async function(opt){ // opt:{title, legs?, waypoints?:[[lat,lng]], sto
   else $("nvIns").textContent="This phone doesn't share its location with the app.";
   return true};
 NAV.fix=fix;
-NAV.stop=function(){NAV.active=false;if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;if(sim)clearInterval(sim);sim=null;try{speechSynthesis.cancel()}catch(e){}lock?.release?.();lock=null;$("nav")?.classList.remove("on");onEndCb&&onEndCb()};
+NAV.stop=function(){NAV.active=false;try{window.PDTTS&&PDTTS.stop()}catch(e){}if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;if(sim)clearInterval(sim);sim=null;try{speechSynthesis.cancel()}catch(e){}lock?.release?.();lock=null;$("nav")?.classList.remove("on");onEndCb&&onEndCb()};
 NAV.onEnd=f=>{onEndCb=f};
 window.NAV=NAV;
 })();

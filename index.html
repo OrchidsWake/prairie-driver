@@ -256,6 +256,12 @@ html .status-on .dot{background:#3fcf7a;box-shadow:0 0 0 4px #3fcf7a33}html .sta
 .spseat.e{color:var(--mute);opacity:.6}.spseat b{font-weight:800}.spseat span{font-weight:500}.spseat small{display:block;font-size:9.5px;color:var(--mute)}
 @media print{body.spprint>*:not(#spPrintOut){display:none!important}#spPrintOut{display:block!important;color:#000}#spPrintOut .spseat{background:#fff;border:1px solid #000;color:#000;min-height:52px;font-size:12px}#spPrintOut .spbus{background:#fff;border-color:#000}@page{size:portrait;margin:8mm}}
 #spPrintOut{display:none}
+.dcitems{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.dci{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:12px;padding:8px 10px;font-size:14.5px}
+.dci span{flex:1}.dci select{width:auto;min-height:36px;padding:4px 8px;font-size:13.5px;border-radius:10px}
+.dci.minor{outline:2px solid #f5b800}.dci.major{outline:2px solid #c62d1f}
+.dvh{border-top:1px solid var(--line);padding:10px 0}.dvh b{display:block}
+#dvPrint{display:none}@media print{body.dvprint>*:not(#dvPrint){display:none!important}body.dvprint #dvPrint{display:block!important;color:#000;font:12px Arial}#dvPrint table{border-collapse:collapse;width:100%}#dvPrint td,#dvPrint th{border:1px solid #000;padding:3px 5px;text-align:left}}
 </style>
 </head>
 <body>
@@ -274,6 +280,8 @@ html .status-on .dot{background:#3fcf7a;box-shadow:0 0 0 4px #3fcf7a33}html .sta
     <div class="stat"><b id="sWeek">0.00</b><span>hours this week</span></div>
     <div class="stat"><b id="sKm">0</b><span>km this week</span></div>
   </div>
+  <div class="card" id="dvCard"><div class="row" style="align-items:center"><div style="flex:1"><h3 style="margin:0">Trip inspection (DVCR)</h3><p class="small muted" id="dvLast" style="margin:4px 0 0">No report yet today</p></div><button class="btn y sm" id="dvStart" style="flex:0 0 auto">Start DVCR</button></div>
+    <button type="button" class="btn ghost sm" id="dvHist" style="margin-top:10px">Past reports</button></div>
   <div class="card" id="baseCard"><div class="row" style="align-items:baseline"><h3 style="flex:1 1 auto">School run today</h3><b id="baseNum" class="big" style="flex:0 0 auto;font-size:26px"></b></div>
     <div style="height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin:8px 0 6px;display:flex"><i id="baseBar" style="background:var(--y);display:block"></i><i id="otBar" style="background:var(--red);display:block"></i></div>
     <p class="small muted" id="baseTxt" style="margin:0"></p></div>
@@ -441,6 +449,20 @@ html .status-on .dot{background:#3fcf7a;box-shadow:0 0 0 4px #3fcf7a33}html .sta
   <label style="display:flex;gap:10px;align-items:center;margin-top:12px;font-weight:500"><input type="checkbox" id="seBold" style="width:22px;height:22px;accent-color:var(--acc,#f5b800)"> Taken to school</label>
   <div class="row" style="margin-top:16px"><button class="btn ghost" value="clear" formnovalidate>Empty seat</button><button class="btn y" value="ok">Save</button></div>
 </form></dialog>
+<dialog id="dDvcr" class="full"><form method="dialog" id="fDvcr">
+  <h3>Trip inspection report</h3>
+  <p class="small muted" style="margin:0">Daily vehicle condition report (NSC Standard 13, bus schedule). Tap any item that has a defect.</p>
+  <div class="grid2"><div><label for="dcBus">Bus #</label><input id="dcBus" inputmode="numeric" required></div><div><label for="dcKm">Odometer (km)</label><input id="dcKm" inputmode="numeric" required></div></div>
+  <label for="dcLoc">Location</label><input id="dcLoc" autocomplete="off">
+  <div id="dcItems" class="dcitems"></div>
+  <div id="dcDef" hidden><label for="dcNote">Describe the defects</label><textarea id="dcNote" rows="3" placeholder="What, where, how bad"></textarea></div>
+  <p id="dcMajor" class="small" style="display:none;background:#c62d1f;color:#fff;padding:10px 12px;border-radius:12px;font-weight:700;margin:12px 0 0">Major defect: do not drive this bus. Call dispatch and the shop.</p>
+  <label style="display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-weight:500"><input type="checkbox" id="dcSign" style="width:22px;height:22px;flex:0 0 auto;accent-color:var(--acc,#f5b800)"> <span>I inspected this bus as listed above. Signed: <b id="dcName">driver</b></span></label>
+  <p class="small" id="dcErr" style="color:var(--red);margin:6px 0 0"></p>
+  <div class="row" style="margin-top:14px"><button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn y" value="ok">Submit report</button></div>
+</form></dialog>
+<dialog id="dDvh"><form method="dialog"><h3>Past inspection reports</h3><div id="dvhList" style="max-height:60vh;overflow:auto"></div>
+  <div class="row" style="margin-top:14px"><button class="btn ghost" value="cancel">Close</button></div></form></dialog>
 <dialog id="dSet"><form method="dialog" id="fSet">
   <h3>Settings</h3>
   <p class="muted small" style="margin:0">This fills in automatically when you sign on. Spare drivers can leave it blank.</p>
@@ -1223,6 +1245,37 @@ $("fSeat").addEventListener("submit",ev=>{const v=ev.submitter?.value,p=P();if(!
 $("spPrint").onclick=()=>{const p=P();$("spPrintOut").innerHTML='<h2 style="margin:0 0 4px;font:700 18px Arial">Seating plan · '+e(S.cur)+'</h2><div class="spbus">'+busHTML(p)+'</div><p style="font:11px Arial;margin:6px 0 0"><b>Bold</b> = taken to school</p>';
   document.body.classList.add("spprint");setTimeout(()=>{window.print();document.body.classList.remove("spprint")},100)};
 render()})();
+</script>
+<div id="dvPrint"></div>
+<script>
+(function(){const $=id=>document.getElementById(id),K="pd_dvcr";if(!$("dvStart"))return;
+const ITEMS=["Accessibility devices (lift, ramp)","Air brake system","Cab","Driver controls","Driver seat","Emergency equipment and safety devices","Emergency exits","Exhaust system","Exterior body","Fuel system","General","Glass and mirrors","Heater / defroster","Horn","Hydraulic brake system","Lamps and reflectors","Passenger compartment","Steering","Suspension system","Tires","Wheels, hubs and fasteners","Windshield wiper / washer","School bus items (stop arm, crossing arm, alternating lights)"];
+let R=[];try{R=JSON.parse(localStorage.getItem(K)||"[]")}catch(e){}
+const e=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=ts=>new Date(ts).toLocaleString("en-CA",{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+let who="";if(window.PDCLOUD)PDCLOUD.user().then(u=>{who=u.displayName||u.email||"";$("dcName").textContent=who||"driver"}).catch(()=>{});
+function last(){const r=R[0];const td=r&&new Date(r.at).toDateString()===new Date().toDateString();
+  $("dvLast").textContent=r?(td?"Today ":"Last: ")+fmt(r.at).replace(/^\w+, /,"")+" · Bus "+r.bus+" · "+(r.major?"MAJOR defect":r.defects.length?r.defects.length+" minor defect"+(r.defects.length>1?"s":""):"no defects"):"No report yet today"}
+function upd(){let mj=0,any=0;document.querySelectorAll(".dci").forEach(d=>{const v=d.querySelector("select").value;d.className="dci "+(v==="ok"?"":v);if(v!=="ok")any=1;if(v==="major")mj=1});$("dcDef").hidden=!any;$("dcMajor").style.display=mj?"block":"none"}
+$("dvStart").onclick=()=>{$("dcItems").innerHTML=ITEMS.map((x,i)=>'<div class="dci"><span>'+e(x)+'</span><select data-i="'+i+'" aria-label="'+e(x)+'"><option value="ok">OK</option><option value="minor">Minor</option><option value="major">Major</option></select></div>').join("");
+  const sb=$("stBus");$("dcBus").value=(R[0]&&R[0].bus)||(sb&&sb.value)||"";$("dcKm").value="";const sl=$("stLoc");$("dcLoc").value=(sl&&sl.selectedOptions[0]?sl.selectedOptions[0].textContent:"")||"";$("dcNote").value="";$("dcSign").checked=false;$("dcErr").textContent="";upd();$("dDvcr").showModal()};
+$("dcItems").addEventListener("change",upd);
+$("fDvcr").addEventListener("submit",async ev=>{if(ev.submitter?.value!=="ok")return;
+  const defects=[...document.querySelectorAll(".dci select")].filter(s=>s.value!=="ok").map(s=>({item:ITEMS[+s.dataset.i],sev:s.value}));
+  const err=m=>{ev.preventDefault();$("dcErr").textContent=m};
+  if(!$("dcBus").value.trim())return err("Enter the bus number.");if(!$("dcKm").value.trim())return err("Enter the odometer reading.");
+  if(defects.length&&!$("dcNote").value.trim())return err("Describe the defects you marked.");if(!$("dcSign").checked)return err("Tick the box to sign the report.");
+  const r={at:Date.now(),bus:$("dcBus").value.trim(),km:$("dcKm").value.trim(),loc:$("dcLoc").value.trim(),defects,note:$("dcNote").value.trim(),major:defects.some(d=>d.sev==="major"),driver:who,carrier:(document.getElementById("coName")?.textContent||"")+" Bus Lines"};
+  R.unshift(r);R=R.slice(0,200);try{localStorage.setItem(K,JSON.stringify(R))}catch(x){}last();
+  if(window.PDCLOUD){try{const {fs}=await PDCLOUD.ready;const u=await PDCLOUD.user();await fs.collection("users/"+u.uid+"/dvcr").doc(String(r.at)).set(r)}catch(x){}}
+  (m=>{const x=$("toast");if(!x)return;x.textContent=m;x.classList.add("on");setTimeout(()=>x.classList.remove("on"),3000)})(r.major?"Report saved. Major defect: don't drive this bus.":"Inspection report saved")});
+function printR(r){$("dvPrint").innerHTML='<h2 style="margin:0 0 6px;font:700 16px Arial">Trip Inspection Report</h2><table><tr><th>Carrier</th><td>'+e(r.carrier)+'</td><th>Date / time</th><td>'+e(new Date(r.at).toLocaleString("en-CA"))+'</td></tr><tr><th>Bus #</th><td>'+e(r.bus)+'</td><th>Odometer</th><td>'+e(r.km)+' km</td></tr><tr><th>Location</th><td colspan="3">'+e(r.loc)+'</td></tr></table>'+
+  '<table style="margin-top:8px"><tr><th>Item (NSC 13 bus schedule)</th><th>Result</th></tr>'+ITEMS.map(x=>{const d=r.defects.find(y=>y.item===x);return'<tr><td>'+e(x)+'</td><td>'+(d?(d.sev==="major"?"<b>MAJOR defect</b>":"Minor defect"):"OK")+'</td></tr>'}).join("")+'</table>'+
+  '<p><b>Defects:</b> '+(r.note?e(r.note):"None found")+'</p><p>I inspected this vehicle as listed above. Signed: <b>'+e(r.driver||"")+'</b></p>';
+  document.body.classList.add("dvprint");setTimeout(()=>{window.print();document.body.classList.remove("dvprint")},100)}
+$("dvHist").onclick=()=>{$("dvhList").innerHTML=R.length?R.map((r,i)=>'<div class="dvh"><b>'+e(fmt(r.at))+' · Bus '+e(r.bus)+'</b><span class="small muted">'+e(r.km)+' km · '+(r.major?"MAJOR defect":r.defects.length?r.defects.map(d=>d.item).join(", "):"No defects")+'</span><br><button type="button" class="btn ghost sm" data-p="'+i+'" style="margin-top:6px">Print / PDF</button></div>').join(""):'<p class="small muted">No reports yet.</p>';$("dDvh").showModal()};
+$("dvhList").onclick=ev=>{const b=ev.target.closest("[data-p]");if(b){$("dDvh").close();printR(R[+b.dataset.p])}};
+last()})();
 </script>
 </body>
 </html>

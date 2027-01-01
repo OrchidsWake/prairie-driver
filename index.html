@@ -557,7 +557,7 @@ header{display:flex;align-items:center}
   <label for="stCo">Company</label><select id="stCo"><option>Prairie</option><option>Southland</option><option>Cold Lake</option><option>McCluskey</option><option>Montgomery</option><option>Pacific Western</option></select>
   </details>
   <div class="row" style="margin-top:16px"><button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn y" value="ok">Save</button></div>
-  <p class="small muted" style="text-align:center;margin:10px 0 0">App version 33</p>
+  <p class="small muted" style="text-align:center;margin:10px 0 0">App version 34</p>
 </form></dialog>
 
 <dialog id="dStat"><form method="dialog" id="fStat">
@@ -1300,11 +1300,11 @@ let dl=null;
 async function vstat(){const st=$("vcStat");if(!st||!window.PDTTS)return;const u=$("vcVoice").value;const ready=await PDTTS.isReady();
   if(!/^app:/.test(u)){st.textContent=ready?"":"Tip: the built-in voices sound much more natural.";return}
   if(ready){PDV.appOn=true;st.textContent="Built-in voice ready. Works offline."}
-  else if(!dl){st.textContent="Downloading the voice pack (about 75 MB, one time). Wi-Fi is best…";dl=PDTTS.download((g,tt)=>{st.textContent="Downloading the voice pack… "+(tt?Math.round(g/tt*100)+"%":Math.round(g/1e6)+" MB")})
+  else if(!dl){st.textContent="Downloading the voice pack (about 115 MB, one time). Wi-Fi is best…";dl=PDTTS.download((g,tt)=>{st.textContent="Downloading the voice pack… "+(tt?Math.round(g/tt*100)+"%":Math.round(g/1e6)+" MB")})
     .then(()=>{PDV.appOn=true;st.textContent="Built-in voice ready. Works offline.";dl=null}).catch(()=>{st.textContent="Couldn't download the voice pack. Check your connection and pick the voice again.";dl=null})}}
 function save(){setTimeout(vstat,0);PDV.set({uri:$("vcVoice").value,rate:+$("vcRate").value,vol:+$("vcVol").value,chime:$("vcChime").checked,early:$("vcEarly").checked,stops:$("vcStops").checked})}
 ["vcVoice","vcRate","vcVol","vcChime","vcEarly","vcStops"].forEach(id=>$(id).addEventListener("change",save));
-$("vcTest").onclick=()=>{save();PDV.say("In 400 metres, turn left onto 1st Street.")};
+$("vcTest").onclick=()=>{save();const u=$("vcVoice").value,st=$("vcStat"),T="In 400 metres, turn left onto 1st Street.";if(/^app:/.test(u)&&PDV.appOn&&st&&!(PDTTS.has&&PDTTS.has(T,u.slice(4),+$("vcRate").value))){const o=st.textContent;st.textContent="Making the voice, a few seconds…";setTimeout(()=>{if(st.textContent.startsWith("Making"))st.textContent=o},9000)}PDV.say(T,{noLate:true})};
 fill();try{speechSynthesis.addEventListener("voiceschanged",fill)}catch(e){}
 const d=$("dSet");new MutationObserver(()=>{if(d.open)fill()}).observe(d,{attributes:true,attributeFilter:["open"]});window.pdVoiceOpen=()=>{openSet();const s=$("ss-voice");s.open=true;setTimeout(()=>s.scrollIntoView({block:"start"}),60)};document.querySelectorAll(".stsec").forEach(s=>s.addEventListener("toggle",()=>{if(s.open)document.querySelectorAll(".stsec").forEach(o=>{if(o!==s)o.open=false})}));
 })();

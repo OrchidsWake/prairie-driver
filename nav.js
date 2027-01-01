@@ -72,9 +72,10 @@ const PDV=window.PDV={get(){let s={};try{s=JSON.parse(localStorage.getItem("pd_v
   appOn:false,
   say(t,opt){opt=opt||{};const s0=PDV.get();
     if(/^app:/.test(s0.uri)&&window.PDTTS&&PDV.appOn){try{speechSynthesis.cancel()}catch(e){}
-      PDTTS.speak(t,{voice:s0.uri.slice(4),rate:s0.rate*(opt.rate||1),vol:s0.vol,ac:PDV.ac2(),before:s0.chime&&opt.chime!==false?()=>{PDV.chime();return new Promise(r=>setTimeout(r,380))}:null})
+      PDTTS.speak(t,{voice:s0.uri.slice(4),rate:s0.rate*(opt.rate||1),vol:s0.vol,ac:PDV.ac2(),late:opt.noLate?null:()=>PDV.phoneSay(t,opt),wait:opt.wait,before:s0.chime&&opt.chime!==false?()=>{PDV.chime();return new Promise(r=>setTimeout(r,380))}:null})
         .catch(()=>{PDV.appOn=false;PDV.phoneSay(t,opt)});return}
     PDV.phoneSay(t,opt)},
+  pre(list){const s0=PDV.get();if(/^app:/.test(s0.uri)&&window.PDTTS&&PDV.appOn&&PDTTS.prefetch)try{PDTTS.prefetch(list,s0.uri.slice(4),s0.rate)}catch(e){}},
   phoneSay(t,opt){opt=opt||{};try{const s=PDV.get(),u=new SpeechSynthesisUtterance(t),v=PDV.pick();if(v){u.voice=v;u.lang=v.lang}else u.lang="en-CA";u.rate=s.rate*(opt.rate||1);u.volume=s.vol;speechSynthesis.cancel();
     if(s.chime&&opt.chime!==false){PDV.chime();setTimeout(()=>speechSynthesis.speak(u),380)}else speechSynthesis.speak(u)}catch(e){}}};
 function pickVoice(){voiceObj=PDV.pick()}
@@ -130,13 +131,20 @@ function fix(lat,lng,acc){const p=[lat,lng];lastFix=p;
   offN=0;NAV.started=true;lastD=Math.max(lastD-20,hit.d);
   if(pl!==main){if(pl.total-lastD<25){pl=main;lastD=mainD=rejoin;rejoin=null;speak("You're back on the route.");draw()}else{announce();setBanner();return}}
   mainD=lastD;announce();setBanner()}
-function announce(){const m=nextMan();if(m){const dd=m.d-lastD;
-    if(m.type!=="end"&&m.type!=="straight"){const W=PDV.get().early?800:450;if(dd<=W&&dd>150&&!m.a1){m.a1=1;speak("In "+sayDist(dd)+", "+lc(instr(m)))}if(dd<=60&&!m.a2){m.a1=1;m.a2=1;speak(instr(m))}}
+function stopTxt(s){return["Stop "+s.n+" coming up"+(s.side?" on the "+s.side:"")+(s.label?", "+sayName(s.label):""),"Stop "+s.n+(s.time?", "+s.time.replace(/\s*AM/i," a m").replace(/\s*PM/i," p m"):"")]}
+let preK="";
+function prepare(){try{const W=PDV.get().early?800:450,out=[],ms=pl?pl.man.filter(m=>m.d>lastD+5).slice(0,2):[];let k="";
+  ms.forEach((m,i)=>{k+=m.d+",";if(m.type!=="end"&&m.type!=="straight"&&!m.a1&&(m.d-lastD)>150)out.push("In "+sayDist(W)+", "+lc(instr(m)));if(!m.a2)out.push(instr(m))});
+  const s=pl===main&&nextStop();if(s&&PDV.get().stops){k+="s"+s.n;const st=stopTxt(s);if(!s.a1)out.push(st[0]);if(!s.a2)out.push(st[1])}
+  if(!nextStop())out.push("That was the last stop.");
+  if(k!==preK){preK=k;PDV.pre(out)}}catch(e){}}
+function announce(){prepare();const m=nextMan();if(m){const dd=m.d-lastD;
+    if(m.type!=="end"&&m.type!=="straight"){const W=PDV.get().early?800:450;if(dd<=W&&dd>150&&!m.a1){m.a1=1;speak("In "+sayDist(dd>W-150?W:dd)+", "+lc(instr(m)))}if(dd<=60&&!m.a2){m.a1=1;m.a2=1;speak(instr(m))}}
     else if(m.type==="straight"&&dd<=60&&!m.a2){m.a2=1;speak(instr(m))}
     else if(m.type==="end"&&pl!==main&&dd<=40&&!m.a2){m.a2=1}}
   if(pl===main){for(const s of main.stops){if(s.done)continue;const dd=s.d-mainD;
-      if(dd<=250&&dd>60&&!s.a1){s.a1=1;if(PDV.get().stops)speak("Stop "+s.n+" coming up"+(s.side?" on the "+s.side:"")+(s.label?", "+sayName(s.label):""))}
-      if(dd<=25&&!s.a2){s.a1=s.a2=1;if(PDV.get().stops)speak("Stop "+s.n+(s.time?", "+s.time.replace(/\s*AM/i," a m").replace(/\s*PM/i," p m"):""));}
+      if(dd<=250&&dd>60&&!s.a1){s.a1=1;if(PDV.get().stops)speak(stopTxt(s)[0])}
+      if(dd<=25&&!s.a2){s.a1=s.a2=1;if(PDV.get().stops)speak(stopTxt(s)[1]);}
       if(dd<-30||(s.a2&&dd<-10)){s.done=1;try{draw()}catch(e){}const nx=nextStop();if(!nx&&!NAV.fin){NAV.fin=1;speak("That was the last stop.")}}
       break}
     const end=pl.man[pl.man.length-1];if(pl.total-lastD<30&&!end.a2){end.a2=1;speak(instr(end))}}}
@@ -164,7 +172,7 @@ NAV.start=async function(opt){ // opt:{title, legs?, waypoints?:[[lat,lng]], sto
   main=build(legs,opt.stops,opt.ref);pl=main;lastD=0;mainD=0;offN=0;rejoin=null;follow=true;$("nvView").textContent="Whole route";NAV.active=true;NAV.plan=main;
   setTimeout(()=>{draw();map&&map.invalidateSize()},50);setMapDark();setBanner();
   try{lock=await navigator.wakeLock?.request("screen")}catch(e){}
-  speak("Starting "+(title||"the route")+". "+main.stops.length+" stops.");
+  speak("Starting "+(title||"the route")+". "+main.stops.length+" stops.",{wait:15000});setTimeout(prepare,0);
   if(opt.simulate){let d=0;const sp=opt.speed||12;sim=setInterval(()=>{d+=sp;if(d>main.total+40){clearInterval(sim);sim=null;return}const q=main.at(Math.min(d,main.total));fix(q[0],q[1],5)},opt.tick||1000)}
   else if(navigator.geolocation){watch=navigator.geolocation.watchPosition(ps=>fix(ps.coords.latitude,ps.coords.longitude,ps.coords.accuracy),err=>{$("nvIns").textContent=err.code===1?"Location is blocked. Allow location for this app in your phone settings.":"Waiting for GPS…"},{enableHighAccuracy:true,maximumAge:1000,timeout:20000})}
   else $("nvIns").textContent="This phone doesn't share its location with the app.";

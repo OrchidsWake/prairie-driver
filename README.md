@@ -9,7 +9,7 @@ Privacy: this repository holds no student, route or pay data. Runs and entries a
 Maps © OpenStreetMap contributors. Routing for new routes: OSRM. Address lookup: Nominatim.
 
 ## Built-in voices
-Navigation can speak with built-in natural voices that run on the phone (no internet needed after a one-time download).
-- Engine: ONNX Runtime Web 1.18 (MIT) and piper-phonemize / espeak-ng data (from @diffusionstudio/piper-wasm, MIT wrapper; espeak-ng is GPL-3.0), in `tts/`.
-- Voices: Piper `en_US-libritts_r-medium` (904 speakers; dataset LibriTTS-R, CC BY 4.0; fine-tuned from the lessac voice). Downloaded from huggingface.co/rhasspy/piper-voices on first use.
-- Before a company-wide rollout, confirm the voice and engine licences fit commercial use, or swap in voices with clear commercial licences.
+Navigation can speak with built-in natural voices made on the phone (no internet needed after a one-time download of about 115 MB).
+- Engine: kokoro-js 1.2 (Apache-2.0) with ONNX Runtime Web (MIT), in `tts2/`. Its phonemizer includes espeak-ng (GPL-3.0).
+- Voices: Kokoro-82M v1.0 (Apache-2.0), 8 voices picked by the driver team (Warm, Crisp, Bright, Flat, male and female). The model is downloaded from huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX on first use.
+- Directions are prepared ahead while driving. If one isn't ready within 3 seconds, the phone's own voice says it instead, so nothing is late.

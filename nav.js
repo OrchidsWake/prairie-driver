@@ -85,12 +85,12 @@ let pl=null,main=null,mainD=0,lastD=0,offN=0,watch=null,sim=null,map=null,lay={}
 const $=id=>document.getElementById(id);
 function ui(){if($("nav"))return;const d=document.createElement("div");d.id="nav";d.innerHTML=`
 <div class="nv-top"><div class="nv-ar" id="nvAr">⬆</div><div class="nv-tx"><b id="nvDist"></b><span id="nvIns">Getting your location…</span></div></div>
-<div id="nvMap"></div>
+<div id="nvMapW"><div id="nvMap"></div></div>
 <div class="nv-stop" id="nvStop"></div>
 <div class="nv-bar"><button id="nvMute">🔊 Voice</button><button id="nvView">Whole route</button><button id="nvRep">Repeat</button><button id="nvVset" aria-label="Voice settings">⚙</button><button id="nvEnd" class="end">End</button></div>`;document.body.appendChild(d);
   $("nvVset").onclick=()=>{window.pdVoiceOpen&&pdVoiceOpen()};
   $("nvMute").onclick=()=>{muted=!muted;$("nvMute").textContent=muted?"🔇 Muted":"🔊 Voice";if(muted)try{speechSynthesis.cancel()}catch(e){}};
-  $("nvView").onclick=()=>{follow=!follow;$("nvView").textContent=follow?"Whole route":"Follow me";if(!follow&&lay.route)map.fitBounds(lay.route.getBounds(),{padding:[30,30]});else if(lastFix)map.setView(lastFix,17)};
+  $("nvView").onclick=()=>{follow=!follow;setRot(rot);$("nvView").textContent=follow?"Whole route":"Follow me";if(!follow&&lay.route)map.fitBounds(lay.route.getBounds(),{padding:[30,30]});else if(lastFix)map.setView(lastFix,17)};
   $("nvRep").onclick=()=>{const m=nextMan();if(m)speak(m.d-lastD>80?"In "+sayDist(m.d-lastD)+", "+lc(instr(m)):instr(m))};
   $("nvEnd").onclick=()=>NAV.stop();}
 function nextMan(){return pl&&pl.man.find(m=>m.d>lastD+5)}
@@ -107,7 +107,13 @@ function setBanner(){const m=nextMan(),s=nextStop();
   $("nvStop").innerHTML=s?`<b>Stop ${s.n}${s.time?" · "+esc(s.time):""}</b><span>${esc(showName(s.label||""))}${pl===main?" · "+rnd(Math.max(0,s.d-mainD)):""}</span>`:"<b>All stops done</b>"}
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
+let rot=0,prevP=null;
+function sizeMap(){const w=$("nvMapW");if(!w)return;const d=NAV.north?0:Math.ceil(Math.hypot(w.clientWidth,w.clientHeight));w.style.setProperty("--d",d?d+"px":"100%");try{map&&map.invalidateSize()}catch(e){}}
+function setRot(b){rot=b;const w=$("nvMap");if(w)w.style.setProperty("--rot",(NAV.north||!follow?0:-b)+"deg")}
+function bear(a,b){const r=Math.PI/180,y=Math.sin((b[1]-a[1])*r)*Math.cos(b[0]*r),x=Math.cos(a[0]*r)*Math.sin(b[0]*r)-Math.sin(a[0]*r)*Math.cos(b[0]*r)*Math.cos((b[1]-a[1])*r);return Math.atan2(y,x)/r}
+addEventListener("resize",()=>{if(NAV.active)sizeMap()});
 function fix(lat,lng,acc){const p=[lat,lng];lastFix=p;
+  if(prevP){const dm=Math.hypot((lat-prevP[0])*111320,(lng-prevP[1])*111320*Math.cos(lat*Math.PI/180));if(dm>8){let b=bear(prevP,p),d=((b-rot+540)%360)-180;setRot(rot+d);prevP=p}}else prevP=p;
   if(map)try{if(!lay.me)lay.me=L.circleMarker(p,{radius:10,color:"#fff",weight:3,fillColor:"#1a73e8",fillOpacity:1}).addTo(map);else lay.me.setLatLng(p);if(follow){const z=map.getZoom();map.setView(p,isFinite(z)?Math.max(z,16):17,{animate:false})}}catch(e){}
   if(routing)return;
   const hit=locate(pl,p,lastD-150,lastD+(pl===main&&mainD===0&&!NAV.started?pl.total:600));
@@ -146,6 +152,7 @@ NAV.start=async function(opt){ // opt:{title, legs?, waypoints?:[[lat,lng]], sto
   ui();NAV.log=[];NAV.fin=0;NAV.started=false;NAV.joining=0;title=opt.title||"";$("nav").classList.add("on");$("nvIns").textContent="Getting the route…";$("nvDist").textContent="";
   let legs=opt.legs;
   if(!legs||!legs.length){const pts=(opt.waypoints||opt.stops.map(s=>[s.lat,s.lng]));try{legs=await osrm(pts)}catch(e){$("nvIns").textContent="Couldn't get a route: "+e.message+". Check your internet.";return false}}
+  try{const ns=window.PDNS?PDNS():{};$("nav").classList.toggle("big",!!ns.big);NAV.north=ns.view==="north";sizeMap();setRot(0)}catch(e){}
   main=build(legs,opt.stops,opt.ref);pl=main;lastD=0;mainD=0;offN=0;rejoin=null;follow=true;$("nvView").textContent="Whole route";NAV.active=true;NAV.plan=main;
   setTimeout(()=>{draw();map&&map.invalidateSize()},50);setMapDark();setBanner();
   try{lock=await navigator.wakeLock?.request("screen")}catch(e){}

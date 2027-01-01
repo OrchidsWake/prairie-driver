@@ -271,7 +271,11 @@ html .status-on .dot{background:#3fcf7a;box-shadow:0 0 0 4px #3fcf7a33}html .sta
 header:has(#who .whob) #hdGear{display:none}header h1{flex:1 1 auto}#hdGear{margin-right:4px;width:44px;height:44px;border-radius:50%;border:0;background:var(--soft,#eee);color:var(--ink,#222);font-size:20px;flex:0 0 auto;align-self:center}
 header{display:flex;align-items:center}
 #mnMode{display:flex}#mnMode button{flex:1}
+#nvMapW{flex:1;min-height:0;position:relative;overflow:hidden}
+#nvMapW #nvMap{position:absolute;left:50%;top:50%;width:var(--d,100%);height:var(--d,100%);transform:translate(-50%,-50%) rotate(var(--rot,0deg));transition:transform .8s linear}
+#nav.big .nv-tx b{font-size:46px}#nav.big #nvIns{font-size:27px;line-height:1.15}#nav.big .nv-ar{font-size:64px}#nav.big .nv-stop b{font-size:24px}#nav.big .nv-stop span{font-size:18px}
 </style>
+<script>window.PDNS=function(){let s={};try{s=JSON.parse(localStorage.getItem("pd_nav")||"{}")}catch(e){}return Object.assign({big:false,view:"head",auto:false,nudge:true},s)};</script>
 </head>
 <body>
 <header><h1><span id="hdTitle"></span><span class="co" id="coName">Prairie</span><span class="co"> Driver </span><span class="beta">BETA</span><span id="hdSub" hidden></span></h1><button type="button" id="hdGear" aria-label="Settings">⚙</button><div class="who" id="who"></div></header>
@@ -532,6 +536,11 @@ header{display:flex;align-items:center}
   <div><label for="stMode">Light or dark</label><select id="stMode"><option value="auto">Match my phone</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div>
   <label for="stCo">Company</label><select id="stCo"><option>Prairie</option><option>Southland</option><option>Cold Lake</option><option>McCluskey</option><option>Montgomery</option><option>Pacific Western</option></select>
   <button type="button" class="btn ghost sm" id="stVoice" style="margin-top:14px">🔊 Navigation voice settings</button>
+  <h3 style="margin:18px 0 0;font-size:17px">Driving</h3>
+  <label style="display:flex;gap:10px;align-items:center;margin-top:10px;font-weight:500"><input type="checkbox" id="nsBig" style="width:22px;height:22px;accent-color:var(--acc,#f5b800)"> Bigger text on the map screen</label>
+  <label for="nsView">Map direction</label><select id="nsView"><option value="head">Turns with me (like Google Maps)</option><option value="north">North always up</option></select>
+  <label style="display:flex;gap:10px;align-items:center;margin-top:10px;font-weight:500"><input type="checkbox" id="nsAuto" style="width:22px;height:22px;accent-color:var(--acc,#f5b800)"> Start directions automatically when I pick a run that isn't mine</label>
+  <label style="display:flex;gap:10px;align-items:center;margin-top:10px;font-weight:500"><input type="checkbox" id="nsNudge" style="width:22px;height:22px;accent-color:var(--acc,#f5b800)"> Nudge me if I forget to change my status</label>
   <label for="stBus">Regular bus #</label><input id="stBus" inputmode="numeric" autocomplete="off">
   <label for="stLoc">Location (for the timesheet)</label><select id="stLoc"></select>
   <label for="stBase">School run base pay (hours per day)</label><input id="stBase" type="number" min="0" max="12" step="0.25" inputmode="decimal">
@@ -737,7 +746,7 @@ function renderBase(){const r=dayRun(startOf(new Date()).getTime());const b=r.ba
 const LIMIT={am:180,pm:180,kms:120,fuel:45,post:60,mtg:120};
 const limitOf=e=>(LIMIT[e.type]||240)*6e4;
 let nagKey="";
-function forgot(a){return a&&a.type!=="pre"&&Date.now()-a.start>limitOf(a)&&Date.now()>(a.snooze||0)}
+function forgot(a){return PDNS().nudge&&a&&a.type!=="pre"&&Date.now()-a.start>limitOf(a)&&Date.now()>(a.snooze||0)}
 /* three statuses: off, on duty, driving */
 const DRV_CODES=["121","84","57","59"];
 const statusOf=e=>!e?"off":(["am","pm","kms","chr"].includes(e.type)||(e.type==="code"&&DRV_CODES.includes(e.code)))?"dr":"on";
@@ -833,7 +842,7 @@ $("fPre").addEventListener("submit",async ev=>{ev.preventDefault();const btn=ev.
   toast("Pre-trip logged · "+T[p.type].name+" started");offerGuide(p.route,p.type)});
 /* guided prompt */
 let gPend=null;
-function offerGuide(route,type){if(!route||!ROUTES[route]||route===cfg.route)return;gPend={route,type};
+function offerGuide(route,type){if(!route||!ROUTES[route]||route===cfg.route)return;gPend={route,type};if(PDNS().auto){const g=gPend;gPend=null;return guide(g.route,g.type)}
   $("gTitle").textContent="Want to be guided?";$("gTxt").textContent=rName(route)+" isn't your regular run. Want the turn by turn read out to you as you go?";$("dGuide").showModal()}
 $("fGuide").addEventListener("submit",ev=>{ev.preventDefault();const btn=ev.submitter?.value;$("dGuide").close();if(btn==="ok"&&gPend)guide(gPend.route,gPend.type);gPend=null});
 function guide(route,type){run=route;sec=(type==="pm"&&ROUTES[route][1])?1:0;go("runs");showRun(route,sec);$("startDrive").click()}
@@ -1126,7 +1135,8 @@ $("rfList").addEventListener("click",ev=>{const b=ev.target.closest("[data-rf]")
 rfDraw();
 /* news without an account: sample posts */
 if(!window.claude?.use){posts=[{id:"s1",kind:"news",title:"Sample post",body:"News from the office shows up here. In the full version, dispatch and supervisors post updates, and every driver sees them.",at:Date.now()},{id:"s2",kind:"training",title:"Sample training post",body:"Training material and newsletters get posted here too.",at:Date.now()-864e5}];setTimeout(renderPosts,0)}
-if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update().catch(()=>{});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update().catch(()=>{})})}).catch(()=>{});
+  let had=!!navigator.serviceWorker.controller,done=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!had){had=true;return}if(done)return;done=true;const a=document.querySelector("dialog[open]");if(!a&&!(window.NAV&&NAV.active))location.reload();else try{toast("App updated. Close and reopen to see the new version.")}catch(e){}})}
 /* admin view + problem reports (online accounts only) */
 async function adLoad(){if(!window.PDCLOUD)return;const {fs}=await PDCLOUD.ready;const w0=weekStart(new Date()).getTime();
   try{const [pr,en,rp]=await Promise.all([fs.collectionGroup("profile").get(),fs.collectionGroup("entries").get(),fs.collection("reports").orderBy("at","desc").limit(30).get()]);
@@ -1459,6 +1469,15 @@ if(window.PDCLOUD){PDCLOUD.user().then(u=>{$("mnWho").textContent=u.displayName|
 <script>
 function paySub(s){document.querySelectorAll("#paySub button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===s));document.getElementById("ps-hours").hidden=s!=="hours";document.getElementById("ps-money").hidden=s!=="money"}
 document.querySelectorAll("#paySub button").forEach(b=>b.onclick=()=>paySub(b.dataset.s));
+</script>
+<script>
+(function(){const $=id=>document.getElementById(id);if(!$("nsBig"))return;
+const fill=()=>{const s=PDNS();$("nsBig").checked=s.big;$("nsView").value=s.view;$("nsAuto").checked=s.auto;$("nsNudge").checked=s.nudge};
+const save=()=>{try{localStorage.setItem("pd_nav",JSON.stringify({big:$("nsBig").checked,view:$("nsView").value,auto:$("nsAuto").checked,nudge:$("nsNudge").checked}))}catch(e){}
+  if($("nsNudge").checked&&window.Notification&&Notification.permission==="default")try{Notification.requestPermission()}catch(e){}};
+["nsBig","nsView","nsAuto","nsNudge"].forEach(id=>$(id).addEventListener("change",save));fill();
+new MutationObserver(()=>{if($("dSet").open)fill()}).observe($("dSet"),{attributes:true,attributeFilter:["open"]});
+})();
 </script>
 </body>
 </html>

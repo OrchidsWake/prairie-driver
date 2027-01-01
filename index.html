@@ -324,7 +324,7 @@ html .status-on .dot{background:#3fcf7a;box-shadow:0 0 0 4px #3fcf7a33}html .sta
       <div class="row" style="gap:8px;flex-wrap:wrap"><select id="spRun" style="flex:1;min-width:140px"></select><button type="button" class="btn ghost sm" id="spNew">+ New plan</button></div>
       <div id="spBus" class="spbus"></div>
       <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn ghost sm" id="spRows">Rows</button><button type="button" class="btn ghost sm" id="spPrint">Print / PDF</button><button type="button" class="btn ghost sm" id="spDel">Delete plan</button></div>
-      <p class="small muted" style="margin:8px 0 0"><b>Bold</b> = taken to school. Small text under a name is your note.</p></div>
+      <p class="small muted" style="margin:8px 0 0">Small text under a name is your note.</p></div>
     <div class="card"><h3>Student info</h3><p class="small muted" style="margin:6px 0 0">In the full app, dispatch would load each run's current roster here (names, stops, transfers, parent contacts). It's left out of the beta so no student info sits in a test app.</p></div>
   </div>
   <div id="runShow" hidden>
@@ -438,7 +438,6 @@ html .status-on .dot{background:#3fcf7a;box-shadow:0 0 0 4px #3fcf7a33}html .sta
   <h3 id="seTitle">Seat</h3>
   <label for="seName">Student</label><input id="seName" autocomplete="off" placeholder="First and last name">
   <label for="seNote">Note (optional)</label><input id="seNote" autocomplete="off" placeholder="e.g. grade, school, or transfer">
-  <label style="display:flex;gap:10px;align-items:center;margin-top:12px;font-weight:500"><input type="checkbox" id="seBold" style="width:22px;height:22px;accent-color:var(--acc,#f5b800)"> Taken to school</label>
   <div class="row" style="margin-top:16px"><button class="btn ghost" value="clear" formnovalidate>Empty seat</button><button class="btn y" value="ok">Save</button></div>
 </form></dialog>
 <dialog id="dSet"><form method="dialog" id="fSet">
@@ -1207,7 +1206,7 @@ const e=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;
 const P=()=>S.plans[S.cur];let edit=null;
 function busHTML(p){let h='<div class="spfront"><span>Driver · front of bus</span><span>Door</span></div>';
   for(let r=1;r<=p.rows;r++){h+='<div class="sprow"><i>'+r+'</i>';["L1","L2","","R1","R2"].forEach(c=>{if(!c){h+='<i></i>';return}const k=r+c,s=p.seats[k];
-   h+='<button type="button" class="spseat'+(s?'':' e')+'" data-k="'+k+'">'+(s?(s.b?'<b>'+e(s.n)+'</b>':'<span>'+e(s.n)+'</span>')+(s.x?'<small>'+e(s.x)+'</small>':''):"+")+'</button>'});h+='</div>'}
+   h+='<button type="button" class="spseat'+(s?'':' e')+'" data-k="'+k+'">'+(s?'<span>'+e(s.n)+'</span>'+(s.x?'<small>'+e(s.x)+'</small>':''):"+")+'</button>'});h+='</div>'}
   return h+'<div class="spfront" style="margin:6px 4px 0"><span></span><span>Back</span></div>'}
 function render(){const sel=$("spRun"),ks=Object.keys(S.plans);sel.innerHTML=ks.length?ks.map(k=>'<option>'+e(k)+'</option>').join(""):'<option value="">No plans yet</option>';
   if(!S.plans[S.cur])S.cur=ks[0]||"";sel.value=S.cur;const p=P();$("spBus").innerHTML=p?busHTML(p):'<p class="small muted" style="margin:6px">Tap "+ New plan" and name it after the run, e.g. 44 AM.</p>';
@@ -1217,10 +1216,10 @@ $("spNew").onclick=()=>{const n=(prompt("Name this plan (run and AM/PM, e.g. 44 
 $("spRows").onclick=()=>{const p=P();const n=parseInt(prompt("How many rows of seats on this bus?",p.rows),10);if(n>0&&n<30){p.rows=n;save();render()}};
 $("spDel").onclick=()=>{if(!confirm('Delete the plan "'+S.cur+'"? This can\'t be undone.'))return;delete S.plans[S.cur];S.cur="";save();render()};
 $("spBus").onclick=ev=>{const b=ev.target.closest(".spseat");if(!b)return;edit=b.dataset.k;const s=P().seats[edit]||{};$("seTitle").textContent="Seat "+edit.replace(/(\d+)([LR])(\d)/,"$1 $2")+"";
-  $("seName").value=s.n||"";$("seNote").value=s.x||"";$("seBold").checked=!!s.b;$("dSeat").showModal();setTimeout(()=>$("seName").focus(),50)};
+  $("seName").value=s.n||"";$("seNote").value=s.x||"";$("dSeat").showModal();setTimeout(()=>$("seName").focus(),50)};
 $("fSeat").addEventListener("submit",ev=>{const v=ev.submitter?.value,p=P();if(!p||!edit)return;
-  if(v==="clear"||(v==="ok"&&!$("seName").value.trim()))delete p.seats[edit];else if(v==="ok")p.seats[edit]={n:$("seName").value.trim(),x:$("seNote").value.trim(),b:$("seBold").checked};save();render()});
-$("spPrint").onclick=()=>{const p=P();$("spPrintOut").innerHTML='<h2 style="margin:0 0 4px;font:700 18px Arial">Seating plan · '+e(S.cur)+'</h2><div class="spbus">'+busHTML(p)+'</div><p style="font:11px Arial;margin:6px 0 0"><b>Bold</b> = taken to school</p>';
+  if(v==="clear"||(v==="ok"&&!$("seName").value.trim()))delete p.seats[edit];else if(v==="ok")p.seats[edit]={n:$("seName").value.trim(),x:$("seNote").value.trim()};save();render()});
+$("spPrint").onclick=()=>{const p=P();$("spPrintOut").innerHTML='<h2 style="margin:0 0 4px;font:700 18px Arial">Seating plan · '+e(S.cur)+'</h2><div class="spbus">'+busHTML(p)+'</div>';
   document.body.classList.add("spprint");setTimeout(()=>{window.print();document.body.classList.remove("spprint")},100)};
 render()})();
 </script>

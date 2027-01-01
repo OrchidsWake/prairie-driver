@@ -270,6 +270,7 @@ html .status-on .dot{background:#3fcf7a;box-shadow:0 0 0 4px #3fcf7a33}html .sta
 .shu .s{font-size:12.5px;color:var(--mute)}.shdv{border-top:1px solid var(--line);padding:8px 0;font-size:14px}
 header:has(#who .whob) #hdGear{display:none}header h1{flex:1 1 auto}#hdGear{margin-right:4px;width:44px;height:44px;border-radius:50%;border:0;background:var(--soft,#eee);color:var(--ink,#222);font-size:20px;flex:0 0 auto;align-self:center}
 header{display:flex;align-items:center}
+#mnMode{display:flex}#mnMode button{flex:1}
 </style>
 </head>
 <body>
@@ -517,8 +518,10 @@ header{display:flex;align-items:center}
   <div class="row" style="margin-top:16px"><button class="btn y" value="ok">Done</button></div></form></dialog>
 <dialog id="dMenu"><form method="dialog"><h3 id="mnWho">Menu</h3>
   <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+  <div class="seg" role="group" aria-label="Light or dark" id="mnMode"><button type="button" data-m="light">☀ Light</button><button type="button" data-m="auto">Auto</button><button type="button" data-m="dark">☾ Dark</button></div>
   <button type="button" class="btn ghost" id="mnSet">⚙ Settings</button>
   <button type="button" class="btn ghost" id="mnVoice">🔊 Navigation voice</button>
+  <button type="button" class="btn ghost" id="mnRep">Report a problem</button>
   <button type="button" class="btn ghost" id="mnOut" hidden>Sign out</button>
   <button class="btn y" value="cancel">Close</button></div></form></dialog>
 <dialog id="dSet"><form method="dialog" id="fSet">
@@ -1443,7 +1446,10 @@ init()})();
 </script>
 <script>
 (function(){const $=id=>document.getElementById(id),m=$("dMenu");
-const open=()=>{m.showModal()};$("hdGear").onclick=open;
+const syncMode=()=>{const v=document.getElementById("stMode")?.value||"auto";document.querySelectorAll("#mnMode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===v))};
+const open=()=>{syncMode();m.showModal()};
+document.querySelectorAll("#mnMode button").forEach(b=>b.onclick=()=>{const s=$("stMode");s.value=b.dataset.m;s.dispatchEvent(new Event("change"));syncMode()});
+$("mnRep").onclick=()=>{m.close();$("repBtn").click()};$("hdGear").onclick=open;
 $("mnSet").onclick=()=>{m.close();openSet()};$("mnVoice").onclick=()=>{m.close();window.pdVoiceOpen&&pdVoiceOpen()};
 if(window.PDCLOUD){PDCLOUD.user().then(u=>{$("mnWho").textContent=u.displayName||u.email||"Menu";$("mnOut").hidden=false;
   $("mnOut").onclick=()=>{m.close();if(confirm("Sign out of the app on this phone?"))PDCLOUD.signOut()};

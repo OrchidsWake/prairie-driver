@@ -324,7 +324,7 @@ html .status-on .dot{background:#3fcf7a;box-shadow:0 0 0 4px #3fcf7a33}html .sta
       <div class="row" style="gap:8px;flex-wrap:wrap"><select id="spRun" style="flex:1;min-width:140px"></select><button type="button" class="btn ghost sm" id="spNew">+ New plan</button></div>
       <div id="spBus" class="spbus"></div>
       <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn ghost sm" id="spRows">Rows</button><button type="button" class="btn ghost sm" id="spPrint">Print / PDF</button><button type="button" class="btn ghost sm" id="spDel">Delete plan</button></div>
-      <p class="small muted" style="margin:8px 0 0"><b>Bold</b> = taken to school. Small text under a name = school · transfer.</p></div>
+      <p class="small muted" style="margin:8px 0 0"><b>Bold</b> = taken to school. Small text under a name is your note.</p></div>
     <div class="card"><h3>Student info</h3><p class="small muted" style="margin:6px 0 0">In the full app, dispatch would load each run's current roster here (names, stops, transfers, parent contacts). It's left out of the beta so no student info sits in a test app.</p></div>
   </div>
   <div id="runShow" hidden>
@@ -437,7 +437,7 @@ html .status-on .dot{background:#3fcf7a;box-shadow:0 0 0 4px #3fcf7a33}html .sta
 <dialog id="dSeat"><form method="dialog" id="fSeat">
   <h3 id="seTitle">Seat</h3>
   <label for="seName">Student</label><input id="seName" autocomplete="off" placeholder="First and last name">
-  <label for="seNote">School · transfer (optional)</label><input id="seNote" autocomplete="off" placeholder="e.g. MESC · 30">
+  <label for="seNote">Note (optional)</label><input id="seNote" autocomplete="off" placeholder="e.g. grade, school, or transfer">
   <label style="display:flex;gap:10px;align-items:center;margin-top:12px;font-weight:500"><input type="checkbox" id="seBold" style="width:22px;height:22px;accent-color:var(--acc,#f5b800)"> Taken to school</label>
   <div class="row" style="margin-top:16px"><button class="btn ghost" value="clear" formnovalidate>Empty seat</button><button class="btn y" value="ok">Save</button></div>
 </form></dialog>

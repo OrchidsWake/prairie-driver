@@ -557,7 +557,7 @@ header{display:flex;align-items:center}
   <label for="stCo">Company</label><select id="stCo"><option>Prairie</option><option>Southland</option><option>Cold Lake</option><option>McCluskey</option><option>Montgomery</option><option>Pacific Western</option></select>
   </details>
   <div class="row" style="margin-top:16px"><button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn y" value="ok">Save</button></div>
-  <p class="small muted" style="text-align:center;margin:10px 0 0">App version 34</p>
+  <p class="small muted" style="text-align:center;margin:10px 0 0">App version 35</p>
 </form></dialog>
 
 <dialog id="dStat"><form method="dialog" id="fStat">
@@ -1294,8 +1294,9 @@ function fill(){const s=PDV.get(),sel=$("vcVoice"),vs=PDV.voices();let RN=null;t
   const nice=v=>{const k=reg(v);if(cnt[k]<2)return k;let n=v.name.replace(/^(Google|Microsoft)\s*/,"").replace(/\s*-\s*English.*$/,"").replace(/\s*\(.*\)$/,"").replace(/^(UK|US)\s*English\s*/i,"").replace(/^English\s*/i,"").trim();
     if(/#?male|-m-|x-[a-z]+d-/i.test(v.name)&&!n)n="";seen[k]=(seen[k]||0)+1;return k+" · "+(n&&!/^(united|english)/i.test(n)?n:"voice "+seen[k])};
   const app=window.PDTTS?'<optgroup label="Built-in voices (natural)">'+PDTTS.VOICES.map(v=>'<option value="app:'+v.id+'">'+v.label+' · '+v.gender+'</option>').join("")+'</optgroup>':"";
-  sel.innerHTML=app+'<optgroup label="Phone voices"><option value="">Phone default</option>'+vs.map(v=>'<option value="'+v.voiceURI.replace(/"/g,"&quot;")+'">'+nice(v)+'</option>').join("")+'</optgroup>';
-  sel.value=(/^app:/.test(s.uri)||vs.some(v=>v.voiceURI===s.uri))?s.uri:"";vstat();$("vcRate").value=String(s.rate);$("vcVol").value=s.vol;$("vcChime").checked=s.chime;$("vcEarly").checked=s.early;$("vcStops").checked=s.stops}
+  sel.innerHTML=app+'<option value="">Phone default</option>';
+  if(s.uri&&!/^app:/.test(s.uri)){s.uri="";try{localStorage.setItem("pd_voice",JSON.stringify(s))}catch(x){}}
+  sel.value=s.uri||"";vstat();$("vcRate").value=String(s.rate);$("vcVol").value=s.vol;$("vcChime").checked=s.chime;$("vcEarly").checked=s.early;$("vcStops").checked=s.stops}
 let dl=null;
 async function vstat(){const st=$("vcStat");if(!st||!window.PDTTS)return;const u=$("vcVoice").value;const ready=await PDTTS.isReady();
   if(!/^app:/.test(u)){st.textContent=ready?"":"Tip: the built-in voices sound much more natural.";return}

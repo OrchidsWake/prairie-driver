@@ -549,6 +549,7 @@ header{display:flex;align-items:center}
   <label style="display:flex;gap:10px;align-items:center;margin-top:8px;font-weight:500"><input type="checkbox" id="vcEarly" style="width:22px;height:22px"> Earlier turn warnings (800 m, good for highways)</label>
   <label style="display:flex;gap:10px;align-items:center;margin-top:8px;font-weight:500"><input type="checkbox" id="vcStops" style="width:22px;height:22px"> Call out stops</label>
   <button type="button" class="btn ghost sm" id="vcTest" style="margin-top:10px">Test voice</button>
+  <p class="small muted" style="margin:8px 0 0">Phones only offer the voices installed on them. For a male or female voice on Android: phone Settings, search "Text-to-speech", tap the gear next to Google, Install voice data, English, then pick a voice.</p>
   </details>
   <details class="stsec" id="ss-look"><summary><b>Look</b><span>Colours, light or dark, company</span></summary>
   <div class="grid2"><div><label for="stSkin">App look</label><select id="stSkin"><option value="bus">School bus yellow</option><option value="prairie">Prairie red</option><option value="classic">Original</option></select></div>
@@ -556,7 +557,7 @@ header{display:flex;align-items:center}
   <label for="stCo">Company</label><select id="stCo"><option>Prairie</option><option>Southland</option><option>Cold Lake</option><option>McCluskey</option><option>Montgomery</option><option>Pacific Western</option></select>
   </details>
   <div class="row" style="margin-top:16px"><button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn y" value="ok">Save</button></div>
-  <p class="small muted" style="text-align:center;margin:10px 0 0">App version 29</p>
+  <p class="small muted" style="text-align:center;margin:10px 0 0">App version 30</p>
 </form></dialog>
 
 <dialog id="dStat"><form method="dialog" id="fStat">
@@ -1285,7 +1286,13 @@ window.claude?.hot?.snapshot?.(()=>({v:location.hash.slice(1)}));
 <script src="nav.js"></script>
 <script>
 (function(){const $=id=>document.getElementById(id);if(!window.PDV)return;
-function fill(){const s=PDV.get(),sel=$("vcVoice"),vs=PDV.voices();sel.innerHTML='<option value="">Automatic</option>'+vs.map(v=>'<option value="'+v.voiceURI.replace(/"/g,"&quot;")+'">'+(v.name.replace(/^(Google|Microsoft)\s*/,"").replace(/\s*\(.*\)$/,"")||v.name)+' · '+v.lang+'</option>').join("");
+function fill(){const s=PDV.get(),sel=$("vcVoice"),vs=PDV.voices();let RN=null;try{RN=new Intl.DisplayNames(["en"],{type:"region"})}catch(x){}
+  const acc={US:"American",GB:"British",CA:"Canadian",AU:"Australian",IN:"Indian",IE:"Irish",NZ:"New Zealand",ZA:"South African",NG:"Nigerian",SG:"Singapore",PH:"Philippine",KE:"Kenyan",TZ:"Tanzanian"};
+  const reg=v=>{const r=(v.lang.split(/[-_]/)[1]||"").toUpperCase();return acc[r]?acc[r]+" English":RN&&r?"English ("+RN.of(r)+")":"English"};
+  const cnt={};vs.forEach(v=>{const k=reg(v);cnt[k]=(cnt[k]||0)+1});const seen={};
+  const nice=v=>{const k=reg(v);if(cnt[k]<2)return k;let n=v.name.replace(/^(Google|Microsoft)\s*/,"").replace(/\s*-\s*English.*$/,"").replace(/\s*\(.*\)$/,"").replace(/^(UK|US)\s*English\s*/i,"").replace(/^English\s*/i,"").trim();
+    if(/#?male|-m-|x-[a-z]+d-/i.test(v.name)&&!n)n="";seen[k]=(seen[k]||0)+1;return k+" · "+(n&&!/^(united|english)/i.test(n)?n:"voice "+seen[k])};
+  sel.innerHTML='<option value="">Automatic (phone default)</option>'+vs.map(v=>'<option value="'+v.voiceURI.replace(/"/g,"&quot;")+'">'+nice(v)+'</option>').join("");
   sel.value=vs.some(v=>v.voiceURI===s.uri)?s.uri:"";$("vcRate").value=String(s.rate);$("vcVol").value=s.vol;$("vcChime").checked=s.chime;$("vcEarly").checked=s.early;$("vcStops").checked=s.stops}
 function save(){PDV.set({uri:$("vcVoice").value,rate:+$("vcRate").value,vol:+$("vcVol").value,chime:$("vcChime").checked,early:$("vcEarly").checked,stops:$("vcStops").checked})}
 ["vcVoice","vcRate","vcVol","vcChime","vcEarly","vcStops"].forEach(id=>$(id).addEventListener("change",save));

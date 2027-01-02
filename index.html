@@ -588,7 +588,7 @@ header{display:flex;align-items:center}
   <label for="stCo">Company</label><select id="stCo"><option>Prairie</option><option>Southland</option><option>Cold Lake</option><option>McCluskey</option><option>Montgomery</option><option>Pacific Western</option></select>
   </details>
   <div class="row" style="margin-top:16px"><button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn y" value="ok">Save</button></div>
-  <p class="small muted" style="text-align:center;margin:10px 0 0">App version 38</p>
+  <p class="small muted" style="text-align:center;margin:10px 0 0">App version 39</p>
 </form></dialog>
 
 <dialog id="dStat"><form method="dialog" id="fStat">
@@ -1425,9 +1425,9 @@ const when=ms=>new Date(ms).toLocaleDateString("en-CA",{month:"short",day:"numer
 function show(){const has=note&&note.text;$("rnText").innerHTML=has?e(note.text):'<span class="muted small">No notes for this run yet.</span>';
   $("rnMeta").textContent=has?"Last changed "+when(note.at)+(note.name?" by "+note.name:""):"";
   $("rnEdit").hidden=!can;$("rnEdit").textContent=has?"Edit":"Add notes";
-  const tg=$("rnTag");tg.hidden=false;tg.textContent=can?(admin?"You can edit (admin)":"Your run: you can edit"):"Read only";}
+  $("rnTag").hidden=true;}
 async function load(run){cur=run;can=false;note=lsGet("pd_rn_"+run);show();
-  if(run==="DEMO"){$("rnTag").textContent="Demo run";$("rnText").innerHTML='<span class="muted small">Route notes work on real runs once you\u2019re signed in.</span>';return}
+  if(run==="DEMO"){$("rnText").innerHTML='<span class="muted small">Route notes work on real runs once you\u2019re signed in.</span>';return}
   const fs=await ready;if(cur!==run)return;
   if(!fs){$("rnMeta").textContent=note?"Saved copy. Sign in to see the latest.":"Sign in to see route notes.";return}
   try{const [n,r]=await Promise.all([fs.doc("runs/"+run+"/notes/main").get(),fs.doc("runs/"+run).get()]);if(cur!==run)return;

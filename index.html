@@ -282,6 +282,7 @@ header{display:flex;align-items:center}
 .msinf{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin:4px 0}.msinf label{display:flex;align-items:center;gap:8px;margin:0;font-weight:500;font-size:15px;padding:8px 10px;background:var(--soft);border-radius:10px}
 .msinf input{width:20px;height:20px;accent-color:var(--y)}#dMis textarea{width:100%;font:inherit;font-size:15px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .msrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}.msrow:first-child{border-top:0}.msrow b{display:block}.msrow span{font-size:13px;color:var(--mute)}
+.rntext{white-space:pre-wrap;font-size:15px;line-height:1.45;margin-top:8px}.aschk{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);margin:0;font-weight:500}.aschk input{width:20px;height:20px;accent-color:var(--y)}
 </style>
 <script>window.PDNS=function(){let s={};try{s=JSON.parse(localStorage.getItem("pd_nav")||"{}")}catch(e){}return Object.assign({big:false,view:"head",auto:false,nudge:true},s)};</script>
 </head>
@@ -338,6 +339,8 @@ header{display:flex;align-items:center}
     <div class="row" style="align-items:center;margin-bottom:10px"><button class="btn ghost sm" id="backRuns" style="flex:0 0 auto">‹ All runs</button><h2 id="runTitle" style="margin:0"></h2></div>
     <div class="seg" role="group" aria-label="Morning or afternoon" id="secSeg" style="margin-bottom:12px"></div>
     <div class="row" style="margin-bottom:12px"><button class="btn y" id="startDrive">▶ Navigate</button><button class="btn ghost" id="simDrive" hidden>Practice drive</button><button class="btn dark" id="clockRun">Start driving this run</button></div>
+    <div class="card" id="rnCard"><div class="row" style="align-items:center"><h3 style="margin:0;flex:1">Route notes</h3><span class="bntag" id="rnTag" hidden style="flex:0 0 auto;width:auto"></span><button type="button" class="btn ghost sm" id="rnEdit" style="flex:0 0 auto" hidden>Edit</button></div>
+      <div id="rnText" class="rntext"></div><p class="small muted" id="rnMeta" style="margin:6px 0 0"></p></div>
     <div class="card" style="padding-top:6px;padding-bottom:6px"><ol class="steps" id="stepList"></ol></div>
     <p class="small muted" id="runSrc"></p>
   </div>
@@ -427,7 +430,9 @@ header{display:flex;align-items:center}
   <div class="card" id="adminCard" hidden><div class="row" style="align-items:baseline"><h3 style="flex:1 1 auto">All drivers this week <span class="bntag">Admin only</span></h3><button class="btn ghost sm" id="adRef" style="flex:0 0 auto">Refresh</button></div>
     <p class="small muted" style="margin:4px 0 8px">Only you see this (admin). Testers' entries as they log them.</p><div id="adList"></div><h3 style="margin-top:14px">Payroll export</h3><p class="small muted" style="margin:4px 0 8px">Every driver's time for a pay period, laid out like the timesheet portal (Location, Work Type, Unit, Date, Start, End, Hours, Comments). School run time inside the base is left out, the same as the portal.</p>
     <div class="row"><select id="exPer" style="flex:1 1 auto"></select><button class="btn y sm" id="exGo" style="flex:0 0 auto">Download spreadsheet</button></div><p class="small" id="exSt" style="margin:6px 0 0"></p>
-    <h3 style="margin-top:14px">Time off requests</h3><div id="adTo"></div><h3 style="margin-top:14px">Problem reports</h3><div id="adRep"></div></div>
+    <h3 style="margin-top:14px">Who's assigned to each run</h3><p class="small muted" style="margin:4px 0 8px">Assigned drivers (and admins) can edit a run's notes. Everyone else covering the run sees a read-only copy.</p>
+    <div class="row"><select id="asRun" style="flex:1 1 auto"></select><button class="btn ghost sm" id="asLoad" style="flex:0 0 auto">Drivers</button></div><div id="asList"></div><p class="small" id="asSt" style="margin:6px 0 0"></p>
+<h3 style="margin-top:14px">Time off requests</h3><div id="adTo"></div><h3 style="margin-top:14px">Problem reports</h3><div id="adRep"></div></div>
 </section>
 </main>
 
@@ -486,6 +491,10 @@ header{display:flex;align-items:center}
   <label for="seNote">Note (optional)</label><input id="seNote" autocomplete="off" placeholder="e.g. grade, school, or transfer">
   <div class="row" style="margin-top:16px"><button class="btn ghost" value="clear" formnovalidate>Empty seat</button><button class="btn y" value="ok">Save</button></div>
 </form></dialog>
+<dialog id="dRn"><form method="dialog" id="fRn"><h3 id="rnH">Route notes</h3>
+  <p class="small muted" style="margin:0 0 6px">Things a driver covering this run should know: tricky driveways, where to turn around, gates, dogs, a kid who waits at the neighbour's. Covering drivers can read these but can't change them.</p>
+  <textarea id="rnIn" rows="10" style="width:100%;font:inherit;font-size:15px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)"></textarea>
+  <div class="row" style="margin-top:14px"><button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn y" value="ok">Save</button></div></form></dialog>
 <dialog id="dMis"><form method="dialog" id="fMis">
   <h3>Student misconduct report</h3>
   <div class="grid2"><div><label for="msDrv">Driver</label><input id="msDrv" autocomplete="name"></div><div><label for="msPh">Driver's phone</label><input id="msPh" type="tel" autocomplete="tel"></div></div>
@@ -579,7 +588,7 @@ header{display:flex;align-items:center}
   <label for="stCo">Company</label><select id="stCo"><option>Prairie</option><option>Southland</option><option>Cold Lake</option><option>McCluskey</option><option>Montgomery</option><option>Pacific Western</option></select>
   </details>
   <div class="row" style="margin-top:16px"><button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn y" value="ok">Save</button></div>
-  <p class="small muted" style="text-align:center;margin:10px 0 0">App version 37</p>
+  <p class="small muted" style="text-align:center;margin:10px 0 0">App version 38</p>
 </form></dialog>
 
 <dialog id="dStat"><form method="dialog" id="fStat">
@@ -1007,7 +1016,7 @@ $("dlSheet").onclick=async()=>{if(!dl)return;try{await dl.save({filename:"Timesh
 let run=null,sec=0;
 $("runList").innerHTML=Object.keys(ROUTES).map(r=>`<button class="run" data-r="${r}"><b>${r}</b><span>${RUNINFO[r]?.area||""}${RUNINFO[r]?.bus?"<br>Bus "+RUNINFO[r].bus:""}</span></button>`).join("");
 $("runList").addEventListener("click",ev=>{const b=ev.target.closest("[data-r]");if(b)showRun(b.dataset.r)});
-function showRun(r,s){setTimeout(()=>{$("simDrive").hidden=!PDRUNS.canNav(run,sec)},0);run=r;sec=0;const h=new Date().getHours();if(h>=11&&ROUTES[r][1])sec=1;if(s!==undefined)sec=s;$("runPick").hidden=true;$("runShow").hidden=false;$("runTitle").textContent=rName(r);$("runSrc").textContent=RUNINFO[r]?.src||"";drawRun();scrollTo(0,0)}
+function showRun(r,s){setTimeout(()=>{window.pdCurRun=r;window.dispatchEvent(new Event("pdrun"))},0);setTimeout(()=>{$("simDrive").hidden=!PDRUNS.canNav(run,sec)},0);run=r;sec=0;const h=new Date().getHours();if(h>=11&&ROUTES[r][1])sec=1;if(s!==undefined)sec=s;$("runPick").hidden=true;$("runShow").hidden=false;$("runTitle").textContent=rName(r);$("runSrc").textContent=RUNINFO[r]?.src||"";drawRun();scrollTo(0,0)}
 function drawRun(){
   $("secSeg").innerHTML=ROUTES[run].map((s,i)=>`<button data-i="${i}" aria-pressed="${i===sec}">${s.name}</button>`).join("");
   $("stepList").innerHTML=ROUTES[run][sec].steps.map(s=>s.note?`<li class="note">Note: ${esc(s.note)}</li>`:`<li class="st"><span>${tag(s.t)}</span></li>`).join("");
@@ -1405,6 +1414,39 @@ $("mvEdit").onclick=()=>{$("dMsView").close();open(L[cur],cur)};
 $("mvDel").onclick=()=>{if(!confirm("Delete this report from your phone?"))return;L.splice(cur,1);saveL();render();$("dMsView").close()};
 window.pdMis={pdfOf,page,list:()=>L};
 render()})();
+</script>
+<script>
+(function(){const $=id=>document.getElementById(id);if(!$("rnCard"))return;
+const e=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const C=window.PDCLOUD||null;let me=null,admin=false,cur=null,can=false,note=null;
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch(x){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(x){}};
+const ready=C?C.user().then(async u=>{me=u;const {fs}=await C.ready;try{await fs.collection("adminCheck").limit(1).get();admin=true}catch(x){}return fs}).catch(()=>null):Promise.resolve(null);
+const when=ms=>new Date(ms).toLocaleDateString("en-CA",{month:"short",day:"numeric",year:"numeric"});
+function show(){const has=note&&note.text;$("rnText").innerHTML=has?e(note.text):'<span class="muted small">No notes for this run yet.</span>';
+  $("rnMeta").textContent=has?"Last changed "+when(note.at)+(note.name?" by "+note.name:""):"";
+  $("rnEdit").hidden=!can;$("rnEdit").textContent=has?"Edit":"Add notes";
+  const tg=$("rnTag");tg.hidden=false;tg.textContent=can?(admin?"You can edit (admin)":"Your run: you can edit"):"Read only";}
+async function load(run){cur=run;can=false;note=lsGet("pd_rn_"+run);show();
+  if(run==="DEMO"){$("rnTag").textContent="Demo run";$("rnText").innerHTML='<span class="muted small">Route notes work on real runs once you\u2019re signed in.</span>';return}
+  const fs=await ready;if(cur!==run)return;
+  if(!fs){$("rnMeta").textContent=note?"Saved copy. Sign in to see the latest.":"Sign in to see route notes.";return}
+  try{const [n,r]=await Promise.all([fs.doc("runs/"+run+"/notes/main").get(),fs.doc("runs/"+run).get()]);if(cur!==run)return;
+    note=n.exists?n.data():null;lsSet("pd_rn_"+run,note);const drv=(r.exists&&r.data().drivers)||[];can=admin||(!!me&&drv.includes(me.uid));show()}
+  catch(x){$("rnMeta").textContent="Couldn't load the latest notes"+(note?", showing the saved copy.":".")}}
+window.addEventListener("pdrun",()=>load(String(window.pdCurRun)));
+$("rnEdit").onclick=()=>{$("rnH").textContent="Route notes \u00b7 "+cur;$("rnIn").value=(note&&note.text)||"";$("dRn").showModal()};
+$("fRn").addEventListener("submit",async ev=>{if(ev.submitter?.value!=="ok")return;const fs=await ready;if(!fs||!can)return;
+  const d={text:$("rnIn").value.trim(),at:Date.now(),uid:me.uid,name:me.displayName||me.email||""};
+  try{await fs.doc("runs/"+cur+"/notes/main").set(d);note=d;lsSet("pd_rn_"+cur,d);show()}catch(x){const t=$("toast");if(t){t.textContent="Couldn't save: only drivers assigned to this run can edit its notes.";t.classList.add("on");setTimeout(()=>t.classList.remove("on"),3500)}}});
+/* admin: assign drivers to runs */
+ready.then(fs=>{if(!fs||!admin||!$("asRun"))return;const runs=Object.keys(window.PDRUNS?PDRUNS.routes():{}).filter(r=>r!=="DEMO");
+  $("asRun").innerHTML=runs.map(r=>'<option>'+e(r)+'</option>').join("")+'<option value="__other">Other run…</option>';
+  $("asLoad").onclick=async()=>{let run=$("asRun").value;if(run==="__other"){run=(prompt("Run number")||"").trim();if(!run)return}
+    $("asSt").textContent="Loading…";try{const [ps,r]=await Promise.all([fs.collectionGroup("profile").get(),fs.doc("runs/"+run).get()]);const on=(r.exists&&r.data().drivers)||[];
+      const ds=[];ps.forEach(d=>{const uid=d.ref.parent.parent.id,x=d.data();ds.push({uid,name:x.name||x.email||"Driver"})});ds.sort((a,b)=>a.name.localeCompare(b.name));
+      $("asList").innerHTML=ds.map(d=>'<label class="aschk"><input type="checkbox" value="'+e(d.uid)+'"'+(on.includes(d.uid)?" checked":"")+'>'+e(d.name)+'</label>').join("")+'<button class="btn y sm" id="asSave" style="margin-top:8px">Save for run '+e(run)+'</button>';$("asSt").textContent="";
+      $("asSave").onclick=async()=>{const sel=[...$("asList").querySelectorAll("input:checked")].map(i=>i.value);try{await fs.doc("runs/"+run).set({drivers:sel,at:Date.now()},{merge:true});$("asSt").textContent="Saved. "+sel.length+" driver"+(sel.length===1?"":"s")+" can edit run "+run+"."}catch(x){$("asSt").textContent="Couldn't save: "+x.message}}}
+    catch(x){$("asSt").textContent="Couldn't load drivers: "+x.message}}})})();
 </script>
 <div id="spPrintOut"></div>
 <script>
